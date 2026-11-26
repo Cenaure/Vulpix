@@ -1,9 +1,6 @@
-import com.diffplug.spotless.LineEnding
-
 plugins {
 	id 'org.openjfx.javafxplugin' version '0.1.0' apply false
 	id "io.freefair.lombok" version "9.8.0" apply false
-	// + dagger for DI
 }
 
 repositories {
