@@ -16,14 +16,21 @@ public class Router {
   private final SessionStore sessionStore;
   private final FxmlLoader loader;
 
-  public void toLogin() {loader.open(Scene.LOGIN.fxml(), stage);}
+  public void toLogin() {
+    loader.open(Scene.LOGIN.fxml(), stage);
+  }
 
-  public void toLibrary() {openProtected(Scene.LIBRARY, stage);}
+  public void toLibrary() {
+    openProtected(Scene.LIBRARY, stage);
+  }
 
-  public void toProfile() {openProtected(Scene.PROFILE, stage);}
+  public void toProfile() {
+    openProtected(Scene.PROFILE, stage);
+  }
 
   public void openAddApplication(Runnable onSaved) {
-    AddApplicationController c = openProtected(Scene.ADD_APPLICATION, openDialog(Scene.ADD_APPLICATION.title()));
+    AddApplicationController c =
+        openProtected(Scene.ADD_APPLICATION, openDialog(Scene.ADD_APPLICATION.title()));
     if (c != null) {
       c.setOnSaved(onSaved);
     }
@@ -45,5 +52,4 @@ public class Router {
     dialog.setTitle(FxmlLoader.bundle().getString(titleKey));
     return dialog;
   }
-
 }

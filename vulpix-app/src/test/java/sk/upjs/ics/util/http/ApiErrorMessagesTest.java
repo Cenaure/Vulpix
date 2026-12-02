@@ -8,9 +8,9 @@ import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.api.Test;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 
 class ApiErrorMessagesTest {
@@ -55,7 +55,8 @@ class ApiErrorMessagesTest {
 
   // Loads one exact file, without ResourceBundle's locale fallback hiding a missing key
   private static ResourceBundle load(String lang) throws IOException {
-    try (InputStream in = ApiErrorMessagesTest.class.getResourceAsStream("/lang_" + lang + ".properties")) {
+    try (InputStream in =
+        ApiErrorMessagesTest.class.getResourceAsStream("/lang_" + lang + ".properties")) {
       return new PropertyResourceBundle(in);
     }
   }

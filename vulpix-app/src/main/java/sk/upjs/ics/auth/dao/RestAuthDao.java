@@ -12,7 +12,6 @@ import sk.upjs.ics.util.http.Http;
 public class RestAuthDao implements AuthDao {
   private final Http http;
 
-
   @Override
   public TokenPair signIn(SignInDto dto) {
     return http.post("/sign-in", dto, TokenPair.class);

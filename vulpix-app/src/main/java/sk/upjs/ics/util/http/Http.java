@@ -31,7 +31,7 @@ public class Http {
 
   private final SessionStore sessionStore;
 
-  //region: # Public API
+  // region: # Public API
 
   public <T> T get(String path, Class<T> responseType) {
     return send(request(path).GET(), responseType);
@@ -51,9 +51,9 @@ public class Http {
     send(request(path).POST(HttpRequest.BodyPublishers.noBody()), Void.class);
   }
 
-  //endregion: # Public API
+  // endregion: # Public API
 
-  //region: # Internals
+  // region: # Internals
 
   private HttpRequest.Builder request(String path) {
     HttpRequest.Builder builder =
@@ -111,5 +111,5 @@ public class Http {
     return status == 401 ? ApiExceptionCodes.UNAUTHORIZED : null;
   }
 
-  //endregion: # Internals
+  // endregion: # Internals
 }

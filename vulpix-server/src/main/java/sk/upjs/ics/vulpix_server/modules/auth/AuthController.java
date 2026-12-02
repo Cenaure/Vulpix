@@ -1,7 +1,6 @@
 package sk.upjs.ics.vulpix_server.modules.auth;
 
 import jakarta.validation.Valid;
-
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -54,20 +53,20 @@ public class AuthController {
     UUID userId = UUID.fromString(jwt.getSubject());
     User user = this.authService.getMe(userId);
 
-    return new UserProfileDto(user.id(), user.username(), user.email(), user.avatarImg(), user.createdAt(), user.lastLoginAt());
+    return new UserProfileDto(
+        user.id(),
+        user.username(),
+        user.email(),
+        user.avatarImg(),
+        user.createdAt(),
+        user.lastLoginAt());
   }
 
   @GetMapping("/my-sessions")
-  public GetUserSessionsDto mySessions(
-      @AuthenticationPrincipal Jwt jwt
-  ) {
+  public GetUserSessionsDto mySessions(@AuthenticationPrincipal Jwt jwt) {
     UUID userId = UUID.fromString(jwt.getSubject());
     List<Session> sessions = this.authService.getUserSessions(userId);
 
-    return new GetUserSessionsDto(
-        sessions.stream()
-            .map(Session::toSessionDto)
-            .toList()
-    );
+    return new GetUserSessionsDto(sessions.stream().map(Session::toSessionDto).toList());
   }
 }

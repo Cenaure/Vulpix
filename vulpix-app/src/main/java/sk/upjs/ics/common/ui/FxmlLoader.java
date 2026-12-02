@@ -28,11 +28,16 @@ public class FxmlLoader {
 
       List<String> stylesheets =
           List.of(
-              Objects.requireNonNull(FxmlLoader.class.getResource("/css/theme.css")).toExternalForm(),
-              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components.css")).toExternalForm(),
-              Objects.requireNonNull(FxmlLoader.class.getResource("/css/utilities.css")).toExternalForm(),
-              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/button.css")).toExternalForm(),
-              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/field.css")).toExternalForm());
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/theme.css"))
+                  .toExternalForm(),
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components.css"))
+                  .toExternalForm(),
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/utilities.css"))
+                  .toExternalForm(),
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/button.css"))
+                  .toExternalForm(),
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/field.css"))
+                  .toExternalForm());
 
       scene.getStylesheets().addAll(stylesheets);
 

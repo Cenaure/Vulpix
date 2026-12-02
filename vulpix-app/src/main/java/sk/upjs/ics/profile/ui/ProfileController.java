@@ -1,10 +1,11 @@
 package sk.upjs.ics.profile.ui;
 
+import static sk.upjs.ics.util.TimeFormatter.formatMinutes;
+
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -21,13 +22,11 @@ import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.util.Router;
 
-import static sk.upjs.ics.util.TimeFormatter.formatMinutes;
-
 @Component
 @Scope("prototype")
 @RequiredArgsConstructor
 public class ProfileController {
-//  private final AppContext appContext;
+  //  private final AppContext appContext;
 
   private final SessionStore sessionStore;
   private final Router router;
@@ -71,7 +70,8 @@ public class ProfileController {
     String never = resources.getString("profile.never");
 
     memberSinceLabel.setText(profile.createdAt() == null ? never : fmt.format(profile.createdAt()));
-    lastLoginLabel.setText(profile.lastLoginAt() == null ? never : fmt.format(profile.lastLoginAt()));
+    lastLoginLabel.setText(
+        profile.lastLoginAt() == null ? never : fmt.format(profile.lastLoginAt()));
   }
 
   public void showStatistics(UserProfileDto profile, List<ApplicationEntity> apps) {
@@ -96,7 +96,9 @@ public class ProfileController {
                 setText(
                     empty || app == null
                         ? null
-                        : app.name() + "  ·  " + formatMinutes(resources.getString("time.hm"), app.playedMinutes()));
+                        : app.name()
+                            + "  ·  "
+                            + formatMinutes(resources.getString("time.hm"), app.playedMinutes()));
               }
             });
     topGamesList
@@ -104,9 +106,7 @@ public class ProfileController {
         .setAll(
             apps.stream()
                 .filter(a -> a.playedMinutes() > 0)
-                .sorted(
-                    Comparator.comparingInt(ApplicationEntity::playedMinutes)
-                        .reversed())
+                .sorted(Comparator.comparingInt(ApplicationEntity::playedMinutes).reversed())
                 .limit(5)
                 .toList());
   }

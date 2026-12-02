@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ResourceBundle;
-import java.util.UUID;
 import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.Label;
@@ -29,7 +28,6 @@ import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
-import sk.upjs.ics.util.AppContext;
 
 @Component
 @Scope("prototype")
@@ -79,9 +77,7 @@ public class AddApplicationController {
                 setText(empty || item == null ? null : item.name());
               }
             });
-    collectionsList
-        .getItems()
-        .setAll(collectionDao.getAllByUser(profile.id()));
+    collectionsList.getItems().setAll(collectionDao.getAllByUser(profile.id()));
   }
 
   @FXML
@@ -138,30 +134,28 @@ public class AddApplicationController {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
     ApplicationEntity saved =
-        applicationDao
-            .save(
-                new ApplicationEntity(
-                    null,
-                    profile.id(),
-                    name,
-                    0,
-                    null,
-                    null,
-                    null,
-                    null,
-                    privateCheck.isSelected(),
-                    null));
+        applicationDao.save(
+            new ApplicationEntity(
+                null,
+                profile.id(),
+                name,
+                0,
+                null,
+                null,
+                null,
+                null,
+                privateCheck.isSelected(),
+                null));
 
     boolean proton = isWindowsExecutable(path);
 
-    specificationDao
-        .save(
-            new ApplicationSpecificationsEntity(
-                saved.id(),
-                path,
-                proton ? emptyToNull(protonVersionField.getText()) : null,
-                proton ? emptyToNull(winePrefixField.getText()) : null,
-                emptyToNull(launchOptionsField.getText())));
+    specificationDao.save(
+        new ApplicationSpecificationsEntity(
+            saved.id(),
+            path,
+            proton ? emptyToNull(protonVersionField.getText()) : null,
+            proton ? emptyToNull(winePrefixField.getText()) : null,
+            emptyToNull(launchOptionsField.getText())));
 
     for (CollectionEntity collection : collectionsList.getSelectionModel().getSelectedItems()) {
       collectionDao.addApplication(collection.id(), saved.id());

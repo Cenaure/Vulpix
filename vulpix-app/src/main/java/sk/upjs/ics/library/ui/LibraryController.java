@@ -3,7 +3,6 @@ package sk.upjs.ics.library.ui;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.*;
-
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -23,7 +22,6 @@ import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
-import sk.upjs.ics.util.AppContext;
 import sk.upjs.ics.util.Router;
 
 @Component

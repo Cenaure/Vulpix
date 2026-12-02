@@ -1,9 +1,8 @@
 package sk.upjs.ics.vulpix_server.modules.auth;
 
-import sk.upjs.ics.dto.auth.SessionDto;
-
 import java.time.Instant;
 import java.util.UUID;
+import sk.upjs.ics.dto.auth.SessionDto;
 
 public record Session(
     UUID id,
