@@ -17,14 +17,29 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import lombok.RequiredArgsConstructor;
+import lombok.Setter;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
+import sk.upjs.ics.library.dao.ApplicationDao;
+import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.util.AppContext;
 
+@Component
+@Scope("prototype")
+@RequiredArgsConstructor
 public class AddApplicationController {
-  private final AppContext appContext;
-  private final Runnable onSaved;
+  @Setter private Runnable onSaved;
+  private final CollectionDao collectionDao;
+  private final SessionStore sessionStore;
+  private final ApplicationDao applicationDao;
+  private final ApplicationSpecificationsDao specificationDao;
 
   @FXML private ResourceBundle resources;
   @FXML private TextField nameField;
@@ -37,13 +52,9 @@ public class AddApplicationController {
   @FXML private CheckBox privateCheck;
   @FXML private Label errorLabel;
 
-  public AddApplicationController(AppContext appContext, Runnable onSaved) {
-    this.appContext = appContext;
-    this.onSaved = onSaved;
-  }
-
   @FXML
   private void initialize() {
+    UserProfileDto profile = sessionStore.requireUserProfile();
 
     boolean visible = isWindowsExecutable(pathField.getText());
     protonBox.setVisible(visible);
@@ -70,7 +81,7 @@ public class AddApplicationController {
             });
     collectionsList
         .getItems()
-        .setAll(appContext.collectionDao().getAllByUser(appContext.currentUser().id()));
+        .setAll(collectionDao.getAllByUser(profile.id()));
   }
 
   @FXML
@@ -124,15 +135,14 @@ public class AddApplicationController {
   }
 
   private void saveApplication(String name, String path) {
-    UUID userId = appContext.currentUser().id();
+    UserProfileDto profile = sessionStore.requireUserProfile();
 
     ApplicationEntity saved =
-        appContext
-            .applicationDao()
+        applicationDao
             .save(
                 new ApplicationEntity(
                     null,
-                    userId,
+                    profile.id(),
                     name,
                     0,
                     null,
@@ -144,8 +154,7 @@ public class AddApplicationController {
 
     boolean proton = isWindowsExecutable(path);
 
-    appContext
-        .specificationsDao()
+    specificationDao
         .save(
             new ApplicationSpecificationsEntity(
                 saved.id(),
@@ -155,7 +164,7 @@ public class AddApplicationController {
                 emptyToNull(launchOptionsField.getText())));
 
     for (CollectionEntity collection : collectionsList.getSelectionModel().getSelectedItems()) {
-      appContext.collectionDao().addApplication(collection.id(), saved.id());
+      collectionDao.addApplication(collection.id(), saved.id());
     }
   }
 
@@ -164,6 +173,14 @@ public class AddApplicationController {
     close();
   }
 
+  // TODO: govnokod, I can name linux executable as __.exe
+  // TODO: Alisa Zbaranska be nice and fix your shit
+  //                   _ |\_
+  //                   \` ..\
+  //              __,.-" =__Y=
+  //            ."        )
+  //      _    /   ,    \/\_
+  //     ((____|    )_-\ \_-`
   private static boolean isWindowsExecutable(String path) {
     return path != null && path.trim().toLowerCase().endsWith(".exe");
   }

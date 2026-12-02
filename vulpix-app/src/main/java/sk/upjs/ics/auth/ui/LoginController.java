@@ -1,16 +1,28 @@
 package sk.upjs.ics.auth.ui;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ResourceBundle;
 import javafx.concurrent.Task;
 import javafx.fxml.*;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import sk.upjs.ics.auth.AuthException;
-import sk.upjs.ics.auth.AuthResult;
-import sk.upjs.ics.util.AppContext;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.AuthService;
+import sk.upjs.ics.dto.auth.SignInDto;
+import sk.upjs.ics.dto.auth.SignUpDto;
+import sk.upjs.ics.util.Router;
+import sk.upjs.ics.util.http.ApiErrorMessages;
 
+@Component
+@Scope("prototype")
+@RequiredArgsConstructor
 public class LoginController {
-  private final AppContext appContext;
+  private final AuthService authService;
+  private final Router router;
+
   private boolean registerMode = false;
 
   @FXML private TextField usernameField, emailField;
@@ -20,10 +32,6 @@ public class LoginController {
   @FXML private ProgressIndicator progress;
   @FXML private Hyperlink toggleModeLink;
   @FXML private ResourceBundle resources;
-
-  public LoginController(AppContext context) {
-    this.appContext = context;
-  }
 
   @FXML
   private void onToggleMode() {
@@ -58,45 +66,52 @@ public class LoginController {
       return;
     }
 
+    // Copy the field: the user may toggle the mode while the request is running
+    boolean register = registerMode;
+    String deviceInfo = deviceInfo();
+
     setBusy(true);
 
-    Task<AuthResult> task =
+    // Network call must not run on the FX thread, otherwise the window freezes
+    Task<Void> task =
         new Task<>() {
           @Override
-          protected AuthResult call() {
-            if (registerMode) {
-              return appContext.authService().register(username, email, password);
+          protected Void call() {
+            if (register) {
+              authService.signUp(new SignUpDto(username, email, password, deviceInfo));
             } else {
-              return appContext.authService().login(email, password);
+              authService.signIn(new SignInDto(email, password, deviceInfo));
             }
+            return null;
           }
         };
 
+    // onSucceeded / onFailed run back on the FX thread, so touching the UI is safe here
     task.setOnSucceeded(
         e -> {
           setBusy(false);
-          appContext.setSession(task.getValue());
-          appContext.showMain();
+          router.toLibrary();
         });
 
     task.setOnFailed(
         e -> {
           setBusy(false);
-
-          Throwable ex = task.getException();
-
-          if (ex instanceof AuthException) {
-            AuthException authError = (AuthException) ex;
-            String key = "error." + authError.getCode().name();
-            showError(key);
-          } else {
-            showError("error.unknown");
-          }
+          showMessage(ApiErrorMessages.message(task.getException(), resources));
         });
 
-    Thread thread = new Thread(task);
-    thread.setName("auth");
+    Thread thread = new Thread(task, "auth");
+    thread.setDaemon(true);
     thread.start();
+  }
+
+  private static String deviceInfo() {
+    String host;
+    try {
+      host = InetAddress.getLocalHost().getHostName();
+    } catch (UnknownHostException e) {
+      host = "unknown-host";
+    }
+    return host + " (" + System.getProperty("os.name") + ")";
   }
 
   private void setBusy(boolean busy) {
@@ -109,7 +124,11 @@ public class LoginController {
   }
 
   private void showError(String key) {
-    errorLabel.setText(resources.getString(key));
+    showMessage(resources.getString(key));
+  }
+
+  private void showMessage(String message) {
+    errorLabel.setText(message);
     setVisibleManaged(errorLabel, true);
   }
 

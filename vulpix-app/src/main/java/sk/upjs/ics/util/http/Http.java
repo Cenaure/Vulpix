@@ -1,0 +1,115 @@
+package sk.upjs.ics.util.http;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.dto.auth.TokenPair;
+import sk.upjs.ics.exceptions.ApiExceptionCodes;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+@Component
+@RequiredArgsConstructor
+public class Http {
+  private static final String BASE_URL =
+      System.getProperty("vulpix.api.url", "http://localhost:5000/api");
+
+  private final HttpClient client =
+      HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+
+  private final JsonMapper mapper =
+      JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+
+  private final SessionStore sessionStore;
+
+  //region: # Public API
+
+  public <T> T get(String path, Class<T> responseType) {
+    return send(request(path).GET(), responseType);
+  }
+
+  public <T> T post(String path, Object body, Class<T> responseType) {
+    return send(request(path).POST(json(body)), responseType);
+  }
+
+  /** POST without a response body (e.g. 204 No Content). */
+  public void post(String path, Object body) {
+    send(request(path).POST(json(body)), Void.class);
+  }
+
+  /** POST with neither request nor response body. */
+  public void post(String path) {
+    send(request(path).POST(HttpRequest.BodyPublishers.noBody()), Void.class);
+  }
+
+  //endregion: # Public API
+
+  //region: # Internals
+
+  private HttpRequest.Builder request(String path) {
+    HttpRequest.Builder builder =
+        HttpRequest.newBuilder(URI.create(BASE_URL + path))
+            .timeout(Duration.ofSeconds(15))
+            .header("Accept", "application/json");
+
+    sessionStore
+        .getTokenPair()
+        .map(TokenPair::accessToken)
+        .ifPresent(token -> builder.header("Authorization", "Bearer " + token));
+
+    return builder;
+  }
+
+  private HttpRequest.BodyPublisher json(Object body) {
+    return HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body));
+  }
+
+  private <T> T send(HttpRequest.Builder builder, Class<T> responseType) {
+    HttpRequest request = builder.header("Content-Type", "application/json").build();
+
+    HttpResponse<String> response;
+    try {
+      response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    } catch (IOException e) {
+      throw new UncheckedIOException("Server is unreachable: " + request.uri(), e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new IllegalStateException("Request interrupted: " + request.uri(), e);
+    }
+
+    int status = response.statusCode();
+    if (status < 200 || status >= 300) {
+      throw new ApiException(status, parseErrorCode(status, response.body()));
+    }
+
+    if (responseType == Void.class || response.body().isEmpty()) {
+      return null;
+    }
+    return mapper.readValue(response.body(), responseType);
+  }
+
+  // Server sends errors as {"code": "EMAIL_TAKEN"}, see HttpExceptionHandler on the server
+  private ApiExceptionCodes parseErrorCode(int status, String body) {
+    try {
+      JsonNode code = mapper.readTree(body).get("code");
+      if (code != null) {
+        return ApiExceptionCodes.valueOf(code.asString());
+      }
+    } catch (JacksonException | IllegalArgumentException ignored) {
+
+    }
+
+    return status == 401 ? ApiExceptionCodes.UNAUTHORIZED : null;
+  }
+
+  //endregion: # Internals
+}

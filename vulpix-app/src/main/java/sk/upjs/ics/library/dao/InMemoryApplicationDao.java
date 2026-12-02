@@ -9,8 +9,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+
+import org.springframework.stereotype.Component;
 import sk.upjs.ics.entities.ApplicationEntity;
 
+@Component
 public class InMemoryApplicationDao implements ApplicationDao {
   private static final String[] DEMO_NAMES = {
     "Hollow Knight", "Celeste", "Stardew Valley", "Portal 2", "Terraria", "Dave the Diver"

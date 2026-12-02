@@ -4,18 +4,35 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.stage.Stage;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
-import sk.upjs.ics.entities.UserEntity;
-import sk.upjs.ics.util.AppContext;
+import sk.upjs.ics.library.dao.ApplicationDao;
+import sk.upjs.ics.util.Router;
 
+import static sk.upjs.ics.util.TimeFormatter.formatMinutes;
+
+@Component
+@Scope("prototype")
+@RequiredArgsConstructor
 public class ProfileController {
-  private final AppContext appContext;
+//  private final AppContext appContext;
+
+  private final SessionStore sessionStore;
+  private final Router router;
+  private final ApplicationDao applicationDao;
+  private final CollectionDao collectionDao;
 
   @FXML private ResourceBundle resources;
   @FXML private Label avatarLetter;
@@ -28,50 +45,42 @@ public class ProfileController {
   @FXML private Label collectionsCountLabel;
   @FXML private ListView<ApplicationEntity> topGamesList;
 
-  public ProfileController(AppContext appContext) {
-    this.appContext = appContext;
-  }
-
   @FXML
   private void initialize() {
-    UserEntity user = appContext.currentUser();
+    UserProfileDto profile = sessionStore.requireUserProfile();
 
     /// TODO: avatars
-    showUserInfo(user);
+    showProfileInfo(profile);
 
-    List<ApplicationEntity> apps = appContext.applicationDao().getAllByUser(user.id());
-    showStatitstics(user, apps);
+    List<ApplicationEntity> apps = applicationDao.getAllByUser(profile.id());
+    showStatistics(profile, apps);
     showTopGames(apps);
   }
 
-  private String formatMinutes(int minutes) {
-    return String.format(resources.getString("time.hm"), minutes / 60, minutes % 60);
-  }
-
-  public void showUserInfo(UserEntity user) {
+  public void showProfileInfo(UserProfileDto profile) {
     /// TODO: figure out avatar
-    String name = user.username();
+    String name = profile.username();
     avatarLetter.setText(name == null || name.isBlank() ? "?" : name.substring(0, 1).toUpperCase());
 
     usernameLabel.setText(name);
-    emailLabel.setText(user.email());
+
+    emailLabel.setText(profile.email());
 
     DateTimeFormatter fmt =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(resources.getLocale());
     String never = resources.getString("profile.never");
 
-    memberSinceLabel.setText(user.createdAt() == null ? never : fmt.format(user.createdAt()));
-
-    lastLoginLabel.setText(user.lastLoginAt() == null ? never : fmt.format(user.lastLoginAt()));
+    memberSinceLabel.setText(profile.createdAt() == null ? never : fmt.format(profile.createdAt()));
+    lastLoginLabel.setText(profile.lastLoginAt() == null ? never : fmt.format(profile.lastLoginAt()));
   }
 
-  public void showStatitstics(UserEntity user, List<ApplicationEntity> apps) {
-    int totalMinutes = apps.stream().mapToInt(app -> app.playedMinutes()).sum();
+  public void showStatistics(UserProfileDto profile, List<ApplicationEntity> apps) {
+    int totalMinutes = apps.stream().mapToInt(ApplicationEntity::playedMinutes).sum();
 
     gamesCountLabel.setText(String.valueOf(apps.size()));
-    playtimeLabel.setText(formatMinutes(totalMinutes));
+    playtimeLabel.setText(formatMinutes(resources.getString("time.hm"), totalMinutes));
 
-    int collectionsCount = appContext.collectionDao().getAllByUser(user.id()).size();
+    int collectionsCount = collectionDao.getAllByUser(profile.id()).size();
 
     collectionsCountLabel.setText(String.valueOf(collectionsCount));
   }
@@ -87,7 +96,7 @@ public class ProfileController {
                 setText(
                     empty || app == null
                         ? null
-                        : app.name() + "  ·  " + formatMinutes(app.playedMinutes()));
+                        : app.name() + "  ·  " + formatMinutes(resources.getString("time.hm"), app.playedMinutes()));
               }
             });
     topGamesList
@@ -96,7 +105,7 @@ public class ProfileController {
             apps.stream()
                 .filter(a -> a.playedMinutes() > 0)
                 .sorted(
-                    Comparator.comparingInt((ApplicationEntity app) -> app.playedMinutes())
+                    Comparator.comparingInt(ApplicationEntity::playedMinutes)
                         .reversed())
                 .limit(5)
                 .toList());

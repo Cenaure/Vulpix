@@ -2,10 +2,8 @@ package sk.upjs.ics.library.ui;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
-import java.util.UUID;
+import java.util.*;
+
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -15,12 +13,29 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.AuthService;
+import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
+import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.util.AppContext;
+import sk.upjs.ics.util.Router;
 
+@Component
+@Scope("prototype")
+@RequiredArgsConstructor
 public class LibraryController {
-  private final AppContext appContext;
+  // Spring DI
+  private final SessionStore sessionStore;
+  private final Router router;
+  private final CollectionDao collectionDao;
+  private final ApplicationDao applicationDao;
+  private final AuthService authService;
 
   @FXML private ResourceBundle resources;
   @FXML private ListView<CollectionEntity> collectionsList;
@@ -38,16 +53,12 @@ public class LibraryController {
   private List<ApplicationEntity> currentApps = new ArrayList<>();
   private ApplicationEntity selectedApp;
 
-  public LibraryController(AppContext appContext) {
-    this.appContext = appContext;
-  }
-
   @FXML
   private void initialize() {
-    var user = appContext.currentUser();
+    UserProfileDto profile = sessionStore.requireUserProfile();
 
-    userLabel.setText(user.username());
-    collectionsList.getItems().setAll(appContext.collectionDao().getAllByUser(user.id()));
+    userLabel.setText(profile.username());
+    collectionsList.getItems().setAll(collectionDao.getAllByUser(profile.id()));
 
     collectionsList
         .getSelectionModel()
@@ -56,20 +67,19 @@ public class LibraryController {
             (obs, oldVal, newVal) -> {
               if (newVal == null) return;
               selectedCollection = newVal;
-              loadApplications();
+              loadApplications(profile.id());
             });
 
     searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
 
-    loadApplications();
+    loadApplications(profile.id());
   }
 
-  private void loadApplications() {
-    UUID userId = appContext.currentUser().id();
+  private void loadApplications(UUID userId) {
     if (selectedCollection == null) {
-      currentApps = appContext.applicationDao().getAllByUser(userId);
+      currentApps = applicationDao.getAllByUser(userId);
     } else {
-      currentApps = appContext.collectionDao().getApplications(selectedCollection.id());
+      currentApps = collectionDao.getApplications(selectedCollection.id());
     }
     refresh();
   }
@@ -160,30 +170,38 @@ public class LibraryController {
 
   @FXML
   private void onShowAll() {
+    UserProfileDto profile = sessionStore.requireUserProfile();
+
     selectedCollection = null;
     collectionsList.getSelectionModel().clearSelection();
-    loadApplications();
+    loadApplications(profile.id());
   }
 
   @FXML
   private void onAddGame() {
-    appContext.showAddApplication(() -> loadApplications());
+    // TODO
+    // I call `requireUserProfile` to get a profile in each method
+    // but maybe it better to use subscription ???
+    UserProfileDto profile = sessionStore.requireUserProfile();
+    router.openAddApplication(() -> loadApplications(profile.id()));
   }
 
   @FXML
   private void onShowProfile() {
-    appContext.showProfile();
+    router.toProfile();
   }
 
   @FXML
   private void onPlay() {
     // TODO: commit suicide
+    // TODO: before commiting suicide transfer all your money to my card so I could buy 200 redbulls
     System.out.println("Play: " + selectedApp.name());
   }
 
   @FXML
   private void onLogout() {
-    appContext.logout();
+    authService.logout();
+    router.toLogin();
   }
 
   @FXML
