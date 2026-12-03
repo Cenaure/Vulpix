@@ -14,36 +14,36 @@ public class RestAuthDao implements AuthDao {
 
   @Override
   public TokenPair signIn(SignInDto dto) {
-    return http.post("/sign-in", dto, TokenPair.class);
+    return http.post("/auth/sign-in", dto, TokenPair.class);
   }
 
   @Override
   public TokenPair signUp(SignUpDto dto) {
-    return http.post("/sign-up", dto, TokenPair.class);
+    return http.post("/auth/sign-up", dto, TokenPair.class);
   }
 
   @Override
   public void logout() {
-    http.post("/logogut");
+    http.post("/auth/logout");
   }
 
   @Override
   public void revokeAllSessions() {
-    http.post("/revoke-all-sessions");
+    http.post("/auth/revoke-all-sessions");
   }
 
   @Override
   public TokenPair refresh(RefreshDto dto) {
-    return http.post("/refresh", dto, TokenPair.class);
+    return http.post("/auth/refresh", dto, TokenPair.class);
   }
 
   @Override
   public UserProfileDto me() {
-    return http.get("/me", UserProfileDto.class);
+    return http.get("/auth/me", UserProfileDto.class);
   }
 
   @Override
   public GetUserSessionsDto mySessions() {
-    return http.get("/my-sessions", GetUserSessionsDto.class);
+    return http.get("/auth/my-sessions", GetUserSessionsDto.class);
   }
 }

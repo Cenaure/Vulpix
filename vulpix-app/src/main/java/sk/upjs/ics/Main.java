@@ -3,6 +3,7 @@ package sk.upjs.ics;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import sk.upjs.ics.auth.AuthService;
 import sk.upjs.ics.util.Router;
 
 public class Main extends Application {
@@ -23,6 +24,11 @@ public class Main extends Application {
     ctx.refresh();
 
     ctx.getBean(Router.class).toLibrary();
+
+    Router router = ctx.getBean(Router.class);
+    if (ctx.getBean(AuthService.class).tryToLoadSession()) router.toLibrary();
+    else router.toLogin();
+
     //    var appDao = new InMemoryApplicationDao();
 
     //    ApplicationDao applicationDao = daoFactory.INSTANCE.applicationDao();

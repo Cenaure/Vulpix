@@ -5,9 +5,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Scene {
   LOGIN("login.fxml", ""),
-  LIBRARY("library.fxml", ""),
+  LIBRARY("main.fxml", ""),
   PROFILE("profile.fxml", ""),
-  ADD_APPLICATION("add_application.fxml", "add.title");
+  ADD_APPLICATION("add-application.fxml", "add.title");
 
   private final String fxml;
   private final String title_key;
