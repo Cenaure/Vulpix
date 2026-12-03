@@ -1,4 +1,4 @@
-package sk.upjs.ics.common.ui;
+package sk.upjs.ics.util.fxml;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -7,7 +7,6 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -18,13 +17,13 @@ import org.springframework.stereotype.Component;
 public class FxmlLoader {
   private final AnnotationConfigApplicationContext ctx;
 
-  public <T> T open(String fxml, Stage stage) {
+  public <T> T open(Scene window, Stage stage) {
     try {
       FXMLLoader loader =
-          new FXMLLoader(FxmlLoader.class.getResource("/fxml/" + fxml), FxmlLoader.bundle());
+          new FXMLLoader(FxmlLoader.class.getResource("/fxml/" + window.fxml()), FxmlLoader.bundle());
       loader.setControllerFactory(ctx::getBean);
 
-      Scene scene = new Scene(loader.load());
+      javafx.scene.Scene scene = new javafx.scene.Scene(loader.load());
 
       List<String> stylesheets =
           List.of(
@@ -44,12 +43,27 @@ public class FxmlLoader {
       stage.setMinWidth(1024);
       stage.setMinHeight(576);
 
+      stage.setMaxHeight(window.maxHeight());
+      stage.setMaxWidth(window.maxWidth());
+
       stage.setScene(scene);
       stage.show();
 
       return loader.getController();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
+    }
+  }
+
+  public static void loadComponent(String fxml, Object root) {
+    FXMLLoader loader = new FXMLLoader(FxmlLoader.class.getResource("/fxml/components/" + fxml), FxmlLoader.bundle());
+    loader.setRoot(root);
+    loader.setController(root);
+
+    try {
+      loader.load();
+    } catch (IOException e) {
+      throw new RuntimeException(e);
     }
   }
 

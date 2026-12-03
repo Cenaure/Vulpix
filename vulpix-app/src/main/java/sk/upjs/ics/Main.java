@@ -1,6 +1,7 @@
 package sk.upjs.ics;
 
 import javafx.application.Application;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import sk.upjs.ics.auth.AuthService;
@@ -17,13 +18,14 @@ public class Main extends Application {
   public void start(Stage stage) throws Exception {
     stage.setTitle("Vulpix");
 
+    Font.loadFont(Main.class.getResourceAsStream("/fonts/Phosphor.ttf"), 10);
+    Font.loadFont(Main.class.getResourceAsStream("/fonts/Phosphor-Bold.ttf"), 10);
+
     // Spring factory that creates all the components
     ctx = new AnnotationConfigApplicationContext();
     ctx.registerBean(Stage.class, () -> stage);
     ctx.scan("sk.upjs.ics");
     ctx.refresh();
-
-    ctx.getBean(Router.class).toLibrary();
 
     Router router = ctx.getBean(Router.class);
     if (ctx.getBean(AuthService.class).tryToLoadSession()) router.toLibrary();

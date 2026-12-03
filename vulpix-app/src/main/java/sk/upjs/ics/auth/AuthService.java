@@ -48,5 +48,15 @@ public class AuthService {
     store.clearSession();
   }
 
+  public void refresh() {
+    Optional<String> refreshToken = this.systemTokenStore.loadToken();
+    if (refreshToken.isEmpty()) return;
+
+    TokenPair tokens = authDao.refresh(new RefreshDto(refreshToken.get()));
+    store.setSession(tokens, null);
+    UserProfileDto user = authDao.me();
+    store.setSession(tokens, user);
+  }
+
   // todo other authDao methods
 }

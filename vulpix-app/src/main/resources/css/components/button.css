@@ -1,18 +1,14 @@
 .button {
     -fx-background-color: -accent;
-    /* margin top - 20 */
-    -fx-background-insets: 20 0 0 0;
-    -fx-border-insets: 20 0 0 0;
-    -fx-padding: 30 16 10 16;
-
-    -fx-background-radius: 2;
+    -fx-background-radius: 4;
+    -fx-padding: 9 16;
     -fx-text-fill: white;
-    -fx-font-weight: bold; /*TODO doesn't work */
+    -fx-font-weight: bold;
     -fx-cursor: hand;
 }
 
 .button:hover {
-    -fx-background-color: derive(-accent, -20%);
+    -fx-background-color: -accent-hover;
 }
 
 .button:pressed {
@@ -21,6 +17,22 @@
 
 .button:disabled {
     -fx-opacity: 0.5;
+}
+
+/* Large gradient call-to-action, e.g. sign in */
+.button.primary {
+    -fx-background-color: -accent;
+    -fx-background-radius: 4;
+    -fx-padding: 13 16;
+    -fx-font-size: 15px;
+}
+
+.button.primary:hover {
+    -fx-background-color: -accent-hover;
+}
+
+.button.primary:pressed {
+    -fx-background-color: -accent-press;
 }
 
 .button.secondary {
@@ -52,3 +64,5 @@
 .button.user-chip:pressed {
     -fx-background-color: -border;
 }
+
+.button:disabled { -fx-opacity: 0.5 }

@@ -1,23 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 
-<StackPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-           fx:controller="sk.upjs.ics.auth.ui.LoginController" prefWidth="1100" prefHeight="700">
-    <VBox styleClass="auth-card" spacing="12" maxWidth="340" maxHeight="500" alignment="CENTER_LEFT">
-        <Label text="%app.name" styleClass="title"/>
-        <Label text="%login.subtitle" styleClass="muted"/>
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Hyperlink?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
-        <TextField styleClass="field" fx:id="usernameField" promptText="%login.username" visible="false" managed="false"/>
-        <TextField styleClass="field" fx:id="emailField" promptText="%login.email"/>
-        <PasswordField styleClass="field" fx:id="passwordField" promptText="%login.password" onAction="#onSubmit"/>
+<?import sk.upjs.ics.common.ui.VulpixButton?>
+<HBox alignment="CENTER_LEFT" prefHeight="700" prefWidth="1100" styleClass="login-root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.auth.ui.LoginController">
+    <StackPane fx:id="hero" maxHeight="954" maxWidth="874" minWidth="0" prefWidth="580" styleClass="login-hero" HBox.hgrow="ALWAYS">
+        <HBox.margin>
+            <Insets bottom="16" left="16" top="16"/>
+        </HBox.margin>
+        <Region styleClass="login-hero-image"/>
+        <Region styleClass="login-hero-shade"/>
+        <VBox alignment="BOTTOM_LEFT" spacing="6" styleClass="login-hero-content">
+            <Label styleClass="brand" text="%app.name"/>
+            <Label styleClass="tagline" text="%login.tagline" wrapText="true"/>
+        </VBox>
+    </StackPane>
 
-        <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
+    <!-- Right: form -->
+    <StackPane minWidth="420" prefWidth="480" HBox.hgrow="ALWAYS">
+        <VBox maxHeight="-Infinity" maxWidth="360" spacing="12" styleClass="auth-card">
+            <VBox spacing="6">
+                <VBox.margin>
+                    <Insets bottom="16"/>
+                </VBox.margin>
+                <Label fx:id="titleLabel" styleClass="auth-title" text="%login.welcome"/>
+                <Label fx:id="subtitleLabel" styleClass="muted" text="%login.subtitle" wrapText="true"/>
+            </VBox>
 
-        <Button styleClass="mt-4" fx:id="submitButton" text="%login.submit" maxWidth="Infinity"
-                defaultButton="true" onAction="#onSubmit"/>
-        <ProgressIndicator fx:id="progress" visible="false" managed="false" maxWidth="24" maxHeight="24"/>
+            <TextField fx:id="usernameField" managed="false" promptText="%login.username" styleClass="field" visible="false"/>
+            <TextField fx:id="emailField" promptText="%login.email" styleClass="field"/>
+            <PasswordField fx:id="passwordField" onAction="#onSubmit" promptText="%login.password" styleClass="field"/>
 
-        <Hyperlink fx:id="toggleModeLink" text="%login.toRegister" onAction="#onToggleMode"/>
-    </VBox>
-</StackPane>
+            <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true"/>
+
+            <StackPane alignment="CENTER_RIGHT">
+                <VBox.margin>
+                    <Insets top="8"/>
+                </VBox.margin>
+                <VulpixButton fx:id="submitButton" defaultButton="true" maxWidth="Infinity" onAction="#onSubmit" styleClass="primary" text="%login.submit"/>
+            </StackPane>
+
+            <Hyperlink fx:id="toggleModeLink" maxWidth="Infinity" onAction="#onToggleMode" text="%login.toRegister"/>
+        </VBox>
+    </StackPane>
+
+    <stylesheets>
+        <URL value="@../css/theme.css"/>
+        <URL value="@../css/components.css"/>
+        <URL value="@../css/utilities.css"/>
+        <URL value="@../css/components/button.css"/>
+        <URL value="@../css/components/field.css"/>
+    </stylesheets>
+</HBox>

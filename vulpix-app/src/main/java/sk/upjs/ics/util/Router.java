@@ -5,8 +5,8 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
-import sk.upjs.ics.common.ui.FxmlLoader;
-import sk.upjs.ics.common.ui.Scene;
+import sk.upjs.ics.util.fxml.FxmlLoader;
+import sk.upjs.ics.util.fxml.Scene;
 import sk.upjs.ics.library.ui.AddApplicationController;
 
 @Component
@@ -17,7 +17,7 @@ public class Router {
   private final FxmlLoader loader;
 
   public void toLogin() {
-    loader.open(Scene.LOGIN.fxml(), stage);
+    loader.open(Scene.LOGIN, stage);
   }
 
   public void toLibrary() {
@@ -42,7 +42,7 @@ public class Router {
       toLogin();
       return null;
     }
-    return loader.open(scene.fxml(), target);
+    return loader.open(scene, target);
   }
 
   private Stage openDialog(String titleKey) {

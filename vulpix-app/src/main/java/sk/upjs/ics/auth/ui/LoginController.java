@@ -7,10 +7,13 @@ import javafx.concurrent.Task;
 import javafx.fxml.*;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.AuthService;
+import sk.upjs.ics.common.ui.VulpixButton;
 import sk.upjs.ics.dto.auth.SignInDto;
 import sk.upjs.ics.dto.auth.SignUpDto;
 import sk.upjs.ics.util.Router;
@@ -27,11 +30,23 @@ public class LoginController {
 
   @FXML private TextField usernameField, emailField;
   @FXML private PasswordField passwordField;
+  @FXML private StackPane hero;
+  @FXML private Label titleLabel, subtitleLabel;
   @FXML private Label errorLabel;
-  @FXML private Button submitButton;
-  @FXML private ProgressIndicator progress;
+  @FXML private VulpixButton submitButton;
   @FXML private Hyperlink toggleModeLink;
   @FXML private ResourceBundle resources;
+
+  @FXML
+  private void initialize() {
+    // CSS background images ignore -fx-background-radius, so round the corners with a clip
+    Rectangle clip = new Rectangle();
+    clip.setArcWidth(28);
+    clip.setArcHeight(28);
+    clip.widthProperty().bind(hero.widthProperty());
+    clip.heightProperty().bind(hero.heightProperty());
+    hero.setClip(clip);
+  }
 
   @FXML
   private void onToggleMode() {
@@ -40,9 +55,13 @@ public class LoginController {
     setVisibleManaged(usernameField, registerMode);
 
     if (registerMode) {
+      titleLabel.setText(resources.getString("login.registerTitle"));
+      subtitleLabel.setText(resources.getString("login.registerSubtitle"));
       submitButton.setText(resources.getString("login.register"));
       toggleModeLink.setText(resources.getString("login.toLogin"));
     } else {
+      titleLabel.setText(resources.getString("login.welcome"));
+      subtitleLabel.setText(resources.getString("login.subtitle"));
       submitButton.setText(resources.getString("login.submit"));
       toggleModeLink.setText(resources.getString("login.toRegister"));
     }
@@ -66,13 +85,11 @@ public class LoginController {
       return;
     }
 
-    // Copy the field: the user may toggle the mode while the request is running
     boolean register = registerMode;
     String deviceInfo = deviceInfo();
 
-    setBusy(true);
+    submitButton.setLoading(true);
 
-    // Network call must not run on the FX thread, otherwise the window freezes
     Task<Void> task =
         new Task<>() {
           @Override
@@ -86,16 +103,15 @@ public class LoginController {
           }
         };
 
-    // onSucceeded / onFailed run back on the FX thread, so touching the UI is safe here
     task.setOnSucceeded(
         e -> {
-          setBusy(false);
+          submitButton.setLoading(false);
           router.toLibrary();
         });
 
     task.setOnFailed(
         e -> {
-          setBusy(false);
+          submitButton.setLoading(false);
           showMessage(ApiErrorMessages.message(task.getException(), resources));
         });
 
@@ -112,15 +128,6 @@ public class LoginController {
       host = "unknown-host";
     }
     return host + " (" + System.getProperty("os.name") + ")";
-  }
-
-  private void setBusy(boolean busy) {
-    submitButton.setDisable(busy);
-    setVisibleManaged(progress, busy);
-
-    if (busy) {
-      hideError();
-    }
   }
 
   private void showError(String key) {

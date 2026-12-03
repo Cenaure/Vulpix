@@ -2,6 +2,7 @@ package sk.upjs.ics.profile.ui;
 
 import static sk.upjs.ics.util.TimeFormatter.formatMinutes;
 
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Comparator;
@@ -29,7 +30,6 @@ public class ProfileController {
   //  private final AppContext appContext;
 
   private final SessionStore sessionStore;
-  private final Router router;
   private final ApplicationDao applicationDao;
   private final CollectionDao collectionDao;
 
@@ -66,7 +66,9 @@ public class ProfileController {
     emailLabel.setText(profile.email());
 
     DateTimeFormatter fmt =
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(resources.getLocale());
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(resources.getLocale())
+            .withZone(ZoneId.systemDefault());;
     String never = resources.getString("profile.never");
 
     memberSinceLabel.setText(profile.createdAt() == null ? never : fmt.format(profile.createdAt()));

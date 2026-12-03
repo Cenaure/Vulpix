@@ -10,3 +10,10 @@
 .user-name {
     -fx-font-weight: bold;
 }
+
+/* Icons */
+.ph-icon {
+    -fx-font-family: "Phosphor";
+    -fx-font-size: 16px;
+    -fx-font-weight: normal;
+}
