@@ -17,7 +17,7 @@ import sk.upjs.ics.vulpix_server.modules.applications.entities.Application;
 public class ApplicationRepository {
   private final JdbcClient jdbc;
 
-  private static final RowMapper<Application> mapper =
+  public static final RowMapper<Application> MAPPER =
       (rs, rn) ->
           new Application(
               rs.getObject("id", UUID.class),
@@ -45,7 +45,7 @@ public class ApplicationRepository {
         .param("name", name)
         .param("proton_version", protonVersion)
         .param("launch_options", launchOptions)
-        .query(mapper)
+        .query(MAPPER)
         .single();
   }
 
@@ -58,7 +58,7 @@ public class ApplicationRepository {
             WHERE user_id = :user_id
             """)
         .param("user_id", userId)
-        .query(mapper)
+        .query(MAPPER)
         .list();
   }
 
@@ -71,7 +71,7 @@ public class ApplicationRepository {
             WHERE user_id = :user_id AND is_private = FALSE
             """)
         .param("user_id", userId)
-        .query(mapper)
+        .query(MAPPER)
         .list();
   }
 
@@ -84,7 +84,7 @@ public class ApplicationRepository {
             WHERE id = :id
             """)
         .param("id", id)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -109,7 +109,7 @@ public class ApplicationRepository {
         .param("proton_version", protonVersion)
         .param("launch_options", launchOptions)
         .param("is_private", isPrivate)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -140,7 +140,7 @@ public class ApplicationRepository {
         .param("id", id)
         .param("user_id", userId)
         .param("image_id", imageId, Types.OTHER)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 }
