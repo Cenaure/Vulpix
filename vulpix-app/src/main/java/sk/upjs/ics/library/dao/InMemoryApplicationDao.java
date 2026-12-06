@@ -45,7 +45,7 @@ public class InMemoryApplicationDao implements ApplicationDao {
             id,
             app.userId(),
             app.name(),
-            app.playedMinutes(),
+            app.playedSeconds(),
             app.backgroundImg(),
             app.logoImg(),
             app.iconImg(),

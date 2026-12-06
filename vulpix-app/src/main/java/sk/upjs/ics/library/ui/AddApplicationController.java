@@ -28,6 +28,7 @@ import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.launcher.ApplicationLauncher;
 
 @Component
 @Scope("prototype")
@@ -54,7 +55,7 @@ public class AddApplicationController {
   private void initialize() {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
-    boolean visible = isWindowsExecutable(pathField.getText());
+    boolean visible = ApplicationLauncher.isWindowsExecutable(Path.of(pathField.getText()));
     protonBox.setVisible(visible);
     protonBox.setManaged(visible);
 
@@ -62,7 +63,7 @@ public class AddApplicationController {
         .textProperty()
         .addListener(
             (obs, oldValue, newValue) -> {
-              boolean show = isWindowsExecutable(newValue);
+              boolean show = ApplicationLauncher.isWindowsExecutable(Path.of(newValue));
               protonBox.setVisible(show);
               protonBox.setManaged(show);
             });
@@ -147,7 +148,7 @@ public class AddApplicationController {
                 privateCheck.isSelected(),
                 null));
 
-    boolean proton = isWindowsExecutable(path);
+    boolean proton = ApplicationLauncher.isWindowsExecutable(Path.of(path));
 
     specificationDao.save(
         new ApplicationSpecificationsEntity(
@@ -165,18 +166,6 @@ public class AddApplicationController {
   @FXML
   private void onCancel() {
     close();
-  }
-
-  // TODO: govnokod, I can name linux executable as __.exe
-  // TODO: Alisa Zbaranska be nice and fix your shit
-  //                   _ |\_
-  //                   \` ..\
-  //              __,.-" =__Y=
-  //            ."        )
-  //      _    /   ,    \/\_
-  //     ((____|    )_-\ \_-`
-  private static boolean isWindowsExecutable(String path) {
-    return path != null && path.trim().toLowerCase().endsWith(".exe");
   }
 
   private static boolean fileExists(String path) {

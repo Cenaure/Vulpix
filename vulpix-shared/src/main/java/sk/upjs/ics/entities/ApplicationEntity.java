@@ -7,7 +7,7 @@ public record ApplicationEntity(
     UUID id,
     UUID userId,
     String name,
-    int playedMinutes,
+    int playedSeconds,
     UUID backgroundImg,
     UUID logoImg,
     UUID iconImg,

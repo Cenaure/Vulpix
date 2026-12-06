@@ -77,7 +77,7 @@ public class ProfileController {
   }
 
   public void showStatistics(UserProfileDto profile, List<ApplicationEntity> apps) {
-    int totalMinutes = apps.stream().mapToInt(ApplicationEntity::playedMinutes).sum();
+    int totalMinutes = apps.stream().mapToInt(ApplicationEntity::playedSeconds).sum();
 
     gamesCountLabel.setText(String.valueOf(apps.size()));
     playtimeLabel.setText(formatMinutes(resources.getString("time.hm"), totalMinutes));
@@ -100,15 +100,15 @@ public class ProfileController {
                         ? null
                         : app.name()
                             + "  ·  "
-                            + formatMinutes(resources.getString("time.hm"), app.playedMinutes()));
+                            + formatMinutes(resources.getString("time.hm"), app.playedSeconds()));
               }
             });
     topGamesList
         .getItems()
         .setAll(
             apps.stream()
-                .filter(a -> a.playedMinutes() > 0)
-                .sorted(Comparator.comparingInt(ApplicationEntity::playedMinutes).reversed())
+                .filter(a -> a.playedSeconds() > 0)
+                .sorted(Comparator.comparingInt(ApplicationEntity::playedSeconds).reversed())
                 .limit(5)
                 .toList());
   }

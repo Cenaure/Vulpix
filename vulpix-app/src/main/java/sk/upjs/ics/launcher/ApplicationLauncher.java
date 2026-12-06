@@ -57,7 +57,7 @@ public class ApplicationLauncher {
     }
   }
 
-  private static boolean isWindowsExecutable(Path filePath) {
+  public static boolean isWindowsExecutable(Path filePath) {
     byte[] bytes;
 
     try (InputStream inputStream = Files.newInputStream(filePath); ) {

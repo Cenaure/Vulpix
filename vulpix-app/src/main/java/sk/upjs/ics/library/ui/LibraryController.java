@@ -15,7 +15,6 @@ import javafx.scene.layout.VBox;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import sk.upjs.ics.auth.AuthService;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.auth.UserProfileDto;
@@ -23,6 +22,7 @@ import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.util.Router;
+import sk.upjs.ics.auth.AuthService;
 
 @Component
 @Scope("prototype")
@@ -127,7 +127,7 @@ public class LibraryController {
     name.setWrapText(true);
     name.setMaxWidth(150);
 
-    Label played = new Label(formatPlayed(app.playedMinutes()));
+    Label played = new Label(formatPlayed(app.playedSeconds()));
     played.getStyleClass().add("muted");
 
     VBox card = new VBox(8, cover, name, played);
@@ -153,7 +153,7 @@ public class LibraryController {
       return;
     }
     detailName.setText(app.name());
-    detailPlayed.setText(formatPlayed(app.playedMinutes()));
+    detailPlayed.setText(formatPlayed(app.playedSeconds()));
     String addedDate =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(resources.getLocale())
