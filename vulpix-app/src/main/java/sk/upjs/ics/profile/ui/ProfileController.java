@@ -20,7 +20,6 @@ import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
-import sk.upjs.ics.util.Router;
 
 @Component
 @Scope("prototype")

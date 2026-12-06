@@ -6,7 +6,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import sk.upjs.ics.launcher.runners.*;
-import sk.upjs.ics.util.Os;
 
 public class ApplicationLauncher {
 

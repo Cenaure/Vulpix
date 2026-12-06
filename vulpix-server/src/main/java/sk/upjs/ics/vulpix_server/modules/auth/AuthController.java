@@ -9,7 +9,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import sk.upjs.ics.dto.auth.*;
-import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 
 @RestController
 @RequestMapping("/auth")
@@ -51,15 +50,7 @@ public class AuthController {
   @GetMapping("/me")
   public UserProfileDto me(@AuthenticationPrincipal Jwt jwt) {
     UUID userId = UUID.fromString(jwt.getSubject());
-    User user = this.authService.getMe(userId);
-
-    return new UserProfileDto(
-        user.id(),
-        user.username(),
-        user.email(),
-        user.avatarImg(),
-        user.createdAt(),
-        user.lastLoginAt());
+    return this.authService.getMe(userId).toUserProfileDto();
   }
 
   @GetMapping("/my-sessions")

@@ -41,4 +41,8 @@ bin/
 
 *.env*
 !*.env*.example
+### Vulpix server media storage ###
+vulpix-server/media/
+
+###windows logs
 *.log

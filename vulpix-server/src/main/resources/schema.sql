@@ -62,6 +62,10 @@ CREATE TABLE IF NOT EXISTS applications
 
     is_private     BOOLEAN     NOT NULL DEFAULT FALSE,
 
+    -- previously application_specifications
+    proton_version TEXT,
+    launch_options TEXT,
+
     added_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS index_applications_user_id ON applications (user_id);
@@ -70,7 +74,7 @@ CREATE INDEX IF NOT EXISTS index_applications_user_id ON applications (user_id);
 CREATE TABLE IF NOT EXISTS collections
 (
     id      UUID PRIMARY KEY DEFAULT uuidv7(),
-    user_id UUID NOT NULL REFERENCES users (id),
+    user_id UUID NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     name    TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS index_collections_user_id ON collections (user_id);
@@ -132,7 +136,7 @@ CREATE TABLE IF NOT EXISTS chats
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS unique_users_pairs
+CREATE UNIQUE INDEX IF NOT EXISTS unique_users_pairs
     ON chats (
               least(user_a_id, user_b_id),
               greatest(user_a_id, user_b_id)
@@ -140,7 +144,7 @@ CREATE INDEX IF NOT EXISTS unique_users_pairs
 
 CREATE INDEX IF NOT EXISTS chat_user_a_index
     ON chats (user_a_id);
-CREATE INDEX IF NOT EXISTS chat_user_a_index
+CREATE INDEX IF NOT EXISTS chat_user_b_index
     ON chats (user_b_id);
 
 CREATE TABLE IF NOT EXISTS messages
