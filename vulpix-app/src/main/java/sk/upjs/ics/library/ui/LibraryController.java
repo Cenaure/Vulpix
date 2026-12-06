@@ -235,7 +235,7 @@ public class LibraryController {
     task.setOnFailed(
         e -> {
           resetPlayButton();
-          new Alert(Alert.AlertType.ERROR, resources.getString("error.launcFailed")).showAndWait();
+          new Alert(Alert.AlertType.ERROR, resources.getString("error.launchFailed")).showAndWait();
         });
     Thread t = new Thread(task, "game");
     t.setDaemon(true);
