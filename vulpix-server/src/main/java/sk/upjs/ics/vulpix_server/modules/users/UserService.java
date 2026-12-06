@@ -1,6 +1,5 @@
 package sk.upjs.ics.vulpix_server.modules.users;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +13,6 @@ import sk.upjs.ics.vulpix_server.common.utils.PasswordHashing;
 import sk.upjs.ics.vulpix_server.modules.auth.SessionService;
 import sk.upjs.ics.vulpix_server.modules.media.MediaService;
 import sk.upjs.ics.vulpix_server.modules.users.entities.User;
-import sk.upjs.ics.vulpix_server.modules.users.entities.UserSeed;
 
 @Service
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class UserService {
     return this.userRepository.create(username, email, passwordHash, avatarImg);
   }
 
-  //region: # Find
+  // region: # Find
 
   public User findById(UUID id) {
     return this.userRepository
@@ -47,9 +45,9 @@ public class UserService {
     return this.userRepository.findByEmail(email);
   }
 
-  //endregion: # Find
+  // endregion: # Find
 
-  //region: # Modify
+  // region: # Modify
   @Transactional
   public void deactivate(UUID id) {
     this.userRepository
@@ -62,8 +60,10 @@ public class UserService {
   public User updateAvatar(User user, MultipartFile file) {
     UUID imageId = this.mediaService.save(file);
 
-    User updated = this.userRepository.updateAvatar(user.id(), imageId)
-        .orElseThrow(() -> new NotFoundException(ApiExceptionCodes.USER_NOT_FOUND));
+    User updated =
+        this.userRepository
+            .updateAvatar(user.id(), imageId)
+            .orElseThrow(() -> new NotFoundException(ApiExceptionCodes.USER_NOT_FOUND));
 
     this.mediaService.deleteIfExists(user.avatarImg());
 
@@ -74,7 +74,7 @@ public class UserService {
     this.userRepository.updateLastLoginDate(id);
   }
 
-  //endregion: # Modify
+  // endregion: # Modify
 
   public Integer count() {
     return this.userRepository.count();

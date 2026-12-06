@@ -20,7 +20,8 @@ public class FxmlLoader {
   public <T> T open(Scene window, Stage stage) {
     try {
       FXMLLoader loader =
-          new FXMLLoader(FxmlLoader.class.getResource("/fxml/" + window.fxml()), FxmlLoader.bundle());
+          new FXMLLoader(
+              FxmlLoader.class.getResource("/fxml/" + window.fxml()), FxmlLoader.bundle());
       loader.setControllerFactory(ctx::getBean);
 
       javafx.scene.Scene scene = new javafx.scene.Scene(loader.load());
@@ -56,7 +57,9 @@ public class FxmlLoader {
   }
 
   public static void loadComponent(String fxml, Object root) {
-    FXMLLoader loader = new FXMLLoader(FxmlLoader.class.getResource("/fxml/components/" + fxml), FxmlLoader.bundle());
+    FXMLLoader loader =
+        new FXMLLoader(
+            FxmlLoader.class.getResource("/fxml/components/" + fxml), FxmlLoader.bundle());
     loader.setRoot(root);
     loader.setController(root);
 

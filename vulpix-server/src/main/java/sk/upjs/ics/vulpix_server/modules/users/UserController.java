@@ -1,5 +1,6 @@
 package sk.upjs.ics.vulpix_server.modules.users;
 
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -11,8 +12,6 @@ import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.vulpix_server.modules.auth.AuthService;
 import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping("/users")
 @RequiredArgsConstructor
@@ -22,18 +21,14 @@ public class UserController {
 
   @PostMapping("/deactivate")
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  public void deactivate(
-      @AuthenticationPrincipal Jwt jwt
-  ) {
+  public void deactivate(@AuthenticationPrincipal Jwt jwt) {
     UUID userId = UUID.fromString(jwt.getSubject());
     this.userService.deactivate(userId);
   }
 
   @PatchMapping(value = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   public UserProfileDto updateAvatar(
-      @RequestParam("file") MultipartFile file,
-      @AuthenticationPrincipal Jwt jwt
-  ) {
+      @RequestParam("file") MultipartFile file, @AuthenticationPrincipal Jwt jwt) {
     UUID userId = UUID.fromString(jwt.getSubject());
     User user = this.authService.getMe(userId);
 

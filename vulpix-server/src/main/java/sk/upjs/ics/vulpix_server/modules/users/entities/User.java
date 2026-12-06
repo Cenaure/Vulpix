@@ -1,9 +1,8 @@
 package sk.upjs.ics.vulpix_server.modules.users.entities;
 
-import sk.upjs.ics.dto.auth.UserProfileDto;
-
 import java.time.Instant;
 import java.util.UUID;
+import sk.upjs.ics.dto.auth.UserProfileDto;
 
 public record User(
     UUID id,
@@ -22,7 +21,6 @@ public record User(
         this.email(),
         this.avatarImg(),
         this.createdAt(),
-        this.lastLoginAt()
-    );
+        this.lastLoginAt());
   }
 }

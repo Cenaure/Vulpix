@@ -13,7 +13,7 @@ import javafx.scene.control.Label;
 import javafx.util.Duration;
 import sk.upjs.ics.util.fxml.FxmlLoader;
 
-//https://www.youtube.com/watch?v=K2saJq1UKqo
+// https://www.youtube.com/watch?v=K2saJq1UKqo
 // custom component
 public class VulpixButton extends Button {
   private static final PseudoClass LOADING = PseudoClass.getPseudoClass("loading");
@@ -49,7 +49,15 @@ public class VulpixButton extends Button {
     }
   }
 
-  public boolean isLoading() { return loading.get(); }
-  public void setLoading(boolean value) { loading.set(value); }
-  public BooleanProperty loadingProperty() { return loading; }
+  public boolean isLoading() {
+    return loading.get();
+  }
+
+  public void setLoading(boolean value) {
+    loading.set(value);
+  }
+
+  public BooleanProperty loadingProperty() {
+    return loading;
+  }
 }

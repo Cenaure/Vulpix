@@ -22,6 +22,11 @@ public enum Scene {
     return title_key;
   }
 
-  public Double maxHeight() { return maxHeight; }
-  public Double maxWidth() { return maxWidth; }
+  public Double maxHeight() {
+    return maxHeight;
+  }
+
+  public Double maxWidth() {
+    return maxWidth;
+  }
 }

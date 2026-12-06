@@ -21,7 +21,6 @@ import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
-import sk.upjs.ics.util.Router;
 
 @Component
 @Scope("prototype")
@@ -68,7 +67,8 @@ public class ProfileController {
     DateTimeFormatter fmt =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(resources.getLocale())
-            .withZone(ZoneId.systemDefault());;
+            .withZone(ZoneId.systemDefault());
+    ;
     String never = resources.getString("profile.never");
 
     memberSinceLabel.setText(profile.createdAt() == null ? never : fmt.format(profile.createdAt()));
