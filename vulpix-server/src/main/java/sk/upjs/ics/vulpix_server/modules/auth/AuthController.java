@@ -51,15 +51,7 @@ public class AuthController {
   @GetMapping("/me")
   public UserProfileDto me(@AuthenticationPrincipal Jwt jwt) {
     UUID userId = UUID.fromString(jwt.getSubject());
-    User user = this.authService.getMe(userId);
-
-    return new UserProfileDto(
-        user.id(),
-        user.username(),
-        user.email(),
-        user.avatarImg(),
-        user.createdAt(),
-        user.lastLoginAt());
+    return this.authService.getMe(userId).toUserProfileDto();
   }
 
   @GetMapping("/my-sessions")

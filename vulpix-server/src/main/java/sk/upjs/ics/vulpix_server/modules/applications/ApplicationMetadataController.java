@@ -26,7 +26,6 @@ public class ApplicationMetadataController {
   private final ApplicationImageService applicationImageService;
   private final MediaService mediaService;
 
-  // A stored image never changes (a new image gets a new UUID), so clients may cache it forever
   @GetMapping("/image/{id}")
   public ResponseEntity<Resource> getImage(@PathVariable UUID id) {
     StoredMedia media = this.mediaService.load(id);

@@ -10,6 +10,7 @@ import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.system.ApplicationHome;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
@@ -28,7 +29,7 @@ public class MediaService {
   public MediaService(
       @Value("${media.location}") String location,
       @Value("${media.max-size-bytes}") long maxSizeBytes) {
-    this.rootLocation = Path.of(location).toAbsolutePath().normalize();
+    this.rootLocation = resolveLocation(location);
     this.maxSizeBytes = maxSizeBytes;
 
     try {
@@ -107,6 +108,19 @@ public class MediaService {
     } catch (NotFoundException | UncheckedIOException e) {
       // nothing to delete
     }
+  }
+
+  private static Path resolveLocation(String location) {
+    Path path = Path.of(location);
+    if (path.isAbsolute()) return path.normalize();
+
+    Path home = new ApplicationHome(MediaService.class).getDir().toPath();
+    Path moduleRoot = home;
+    while (moduleRoot != null && !Files.exists(moduleRoot.resolve("build.gradle"))) {
+      moduleRoot = moduleRoot.getParent();
+    }
+
+    return (moduleRoot != null ? moduleRoot : home).resolve(path).normalize();
   }
 
   private Path find(UUID id) {
