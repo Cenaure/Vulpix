@@ -4,11 +4,13 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import sk.upjs.ics.dto.auth.UserProfileDto;
+import sk.upjs.ics.dto.user.UserDto;
 import sk.upjs.ics.vulpix_server.modules.auth.AuthService;
 import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 
@@ -33,5 +35,14 @@ public class UserController {
     User user = this.authService.getMe(userId);
 
     return this.userService.updateAvatar(user, file).toUserProfileDto();
+  }
+
+  @GetMapping("/search")
+  public ResponseEntity<UserDto> search(@RequestParam String username) {
+    return this.userService
+        .findByUsername(username)
+        .map(User::toUserDto)
+        .map(ResponseEntity::ok)
+        .orElseGet(() -> ResponseEntity.noContent().build());
   }
 }

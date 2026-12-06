@@ -1,6 +1,5 @@
 package sk.upjs.ics.vulpix_server.modules.play_sessions;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,7 +62,8 @@ public class PlaySessionService {
   }
 
   public Optional<RecentActivity> currentActivity(UUID requestedId, UUID requesterId) {
-    return this.playSessionRepository.currentActivity(requestedId, requesterId, this.pingTimeoutSeconds);
+    return this.playSessionRepository.currentActivity(
+        requestedId, requesterId, this.pingTimeoutSeconds);
   }
 
   @Scheduled(fixedDelayString = "${play-sessions.cleanup-delay-ms}")

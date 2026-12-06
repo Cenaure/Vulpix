@@ -45,6 +45,10 @@ public class UserService {
     return this.userRepository.findByEmail(email);
   }
 
+  public Optional<User> findByUsername(String username) {
+    return this.userRepository.findByUsername(username);
+  }
+
   // endregion: # Find
 
   // region: # Modify
