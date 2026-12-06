@@ -116,12 +116,12 @@ public class PlaySessionRepository {
         .update();
   }
 
-  public List<RecentActivity> findRecent(UUID requested, UUID requester, Instant from) {
+  public List<RecentActivity> findRecent(UUID requested, UUID requester) {
     return this.jdbc
         .sql(
             """
             SELECT
-                a.id,
+                a.id AS application_id,
                 a.name,
                 a.cover_img,
                 a.played_seconds AS total_played_seconds,
@@ -131,23 +131,22 @@ public class PlaySessionRepository {
             LEFT JOIN applications AS a ON a.id = p.application_id
             WHERE a.user_id = :requested
                   AND (:requested = :requester OR a.is_private = FALSE)
-                  AND p.started_at >= :from
+                  AND NOW() - INTERVAL '14 days' <= p.started_at
             GROUP BY a.id
             ORDER BY last_played_at DESC
             """)
         .param("requested", requested)
         .param("requester", requester)
-        .param("from", from)
         .query(ACTIVITY_MAPPER)
         .list();
   }
 
-  public Optional<RecentActivity> currentActivity(UUID requested, UUID requester) {
+  public Optional<RecentActivity> currentActivity(UUID requested, UUID requester, long timeoutSeconds) {
     return this.jdbc
         .sql(
             """
             SELECT
-                a.id,
+                a.id AS application_id,
                 a.name,
                 a.cover_img,
                 a.played_seconds AS total_played_seconds,
@@ -157,10 +156,13 @@ public class PlaySessionRepository {
             LEFT JOIN applications AS a ON a.id = p.application_id
             WHERE a.user_id = :requested
                       AND (:requested = :requester OR a.is_private = FALSE)
-                      AND p.finished_at IS NOT NULL
+                      AND p.finished_at IS NULL
+                      AND p.last_ping_at >= now() - :timeout * INTERVAL '1 second'
+            ORDER BY p.started_at DESC LIMIT 1
             """)
         .param("requested", requested)
         .param("requester", requester)
+        .param("timeout", timeoutSeconds)
         .query(ACTIVITY_MAPPER)
         .optional();
   }

@@ -56,9 +56,7 @@ public class PlaySessionController {
     UUID reqUserId = UUID.fromString(jwt.getSubject());
     User user = this.authService.getMe(reqUserId);
 
-    Instant from = Instant.now().minus(2, ChronoUnit.WEEKS);
-
-    return this.playSessionService.recentActivity(userId, user.id(), from).stream()
+    return this.playSessionService.recentActivity(userId, user.id()).stream()
         .map(RecentActivity::toRecentActivityDto)
         .toList();
   }

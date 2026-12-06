@@ -58,12 +58,12 @@ public class PlaySessionService {
         .orElseThrow(() -> new NotFoundException(ApiExceptionCodes.PLAY_SESSION_NOT_FOUND));
   }
 
-  public List<RecentActivity> recentActivity(UUID requestedId, UUID requesterId, Instant from) {
-    return this.playSessionRepository.findRecent(requestedId, requesterId, from);
+  public List<RecentActivity> recentActivity(UUID requestedId, UUID requesterId) {
+    return this.playSessionRepository.findRecent(requestedId, requesterId);
   }
 
   public Optional<RecentActivity> currentActivity(UUID requestedId, UUID requesterId) {
-    return this.playSessionRepository.currentActivity(requestedId, requesterId);
+    return this.playSessionRepository.currentActivity(requestedId, requesterId, this.pingTimeoutSeconds);
   }
 
   @Scheduled(fixedDelayString = "${play-sessions.cleanup-delay-ms}")
