@@ -54,6 +54,15 @@ public class Http {
     send(() -> request(path).POST(HttpRequest.BodyPublishers.noBody()), Void.class);
   }
 
+  public <T> T put(String path, Object body, Class<T> responseType) {
+    return send(() -> request(path).PUT(json(body)), responseType);
+  }
+
+  /** DELETE without a response body (204 No Content). */
+  public void delete(String path) {
+    send(() -> request(path).DELETE(), Void.class);
+  }
+
   // endregion: # Public API
 
   // region: # Internals
