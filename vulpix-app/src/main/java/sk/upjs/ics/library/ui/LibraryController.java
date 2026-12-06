@@ -1,14 +1,15 @@
 package sk.upjs.ics.library.ui;
 
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.*;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListView;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -20,8 +21,12 @@ import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
+import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
+import sk.upjs.ics.launcher.ApplicationLauncher;
+import sk.upjs.ics.launcher.runners.RunnerSpecifications;
 import sk.upjs.ics.library.dao.ApplicationDao;
+import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.util.Router;
 
 @Component
@@ -34,6 +39,8 @@ public class LibraryController {
   private final CollectionDao collectionDao;
   private final ApplicationDao applicationDao;
   private final AuthService authService;
+  private final ApplicationSpecificationsDao specificationsDao;
+  private final ApplicationLauncher appLauncher = new ApplicationLauncher();
 
   @FXML private ResourceBundle resources;
   @FXML private ListView<CollectionEntity> collectionsList;
@@ -191,9 +198,67 @@ public class LibraryController {
 
   @FXML
   private void onPlay() {
-    // TODO: commit suicide
-    // TODO: before commiting suicide transfer all your money to my card so I could buy 200 redbulls
-    System.out.println("Play: " + selectedApp.name());
+    ApplicationEntity app = selectedApp;
+    if (app == null) return;
+
+    Optional<ApplicationSpecificationsEntity> specifications =
+        specificationsDao.getByApplicationId(app.id());
+
+    if (specifications.isEmpty()) {
+      new Alert(Alert.AlertType.ERROR, resources.getString("error.noSpecifications")).showAndWait();
+      return;
+    }
+
+    ApplicationSpecificationsEntity s = specifications.get();
+
+    Task<Long> task =
+        new Task<>() {
+          @Override
+          protected Long call() throws Exception {
+            Instant start = Instant.now();
+            appLauncher.runApplication(
+                Path.of(s.applicationPath()),
+                this::updateMessage,
+                new RunnerSpecifications(s.protonVersion(), s.winePrefix()));
+            return Duration.between(start, Instant.now()).toSeconds();
+          }
+        };
+    playButton.setDisable(true);
+    task.messageProperty().addListener((obs, o, msg) -> playButton.setText(msg));
+    task.setOnSucceeded(
+        e -> {
+          resetPlayButton();
+          applicationDao.save(withPlayedSeconds(app, app.playedSeconds() + task.getValue()));
+          loadApplications(app.userId());
+        });
+
+    task.setOnFailed(
+        e -> {
+          resetPlayButton();
+          new Alert(Alert.AlertType.ERROR, resources.getString("error.launcFailed")).showAndWait();
+        });
+    Thread t = new Thread(task, "game");
+    t.setDaemon(true);
+    t.start();
+  }
+
+  private void resetPlayButton() {
+    playButton.setDisable(false);
+    playButton.setText(resources.getString("main.play"));
+  }
+
+  private static ApplicationEntity withPlayedSeconds(ApplicationEntity appEn, long seconds) {
+    return new ApplicationEntity(
+        appEn.id(),
+        appEn.userId(),
+        appEn.name(),
+        seconds,
+        appEn.backgroundImg(),
+        appEn.logoImg(),
+        appEn.iconImg(),
+        appEn.coverImg(),
+        appEn.isPrivate(),
+        appEn.addedAt());
   }
 
   @FXML

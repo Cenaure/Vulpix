@@ -29,6 +29,7 @@ import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.util.Os;
 
 @Component
 @Scope("prototype")
@@ -55,7 +56,7 @@ public class AddApplicationController {
   private void initialize() {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
-    boolean visible = looksLikeWindowsExe(pathField.getText());
+    boolean visible = needsProton(pathField.getText());
     protonBox.setVisible(visible);
     protonBox.setManaged(visible);
 
@@ -63,7 +64,7 @@ public class AddApplicationController {
         .textProperty()
         .addListener(
             (obs, oldValue, newValue) -> {
-              boolean show = looksLikeWindowsExe(newValue);
+              boolean show = needsProton(newValue);
               protonBox.setVisible(show);
               protonBox.setManaged(show);
             });
@@ -148,7 +149,7 @@ public class AddApplicationController {
                 privateCheck.isSelected(),
                 null));
 
-    boolean proton = looksLikeWindowsExe(path);
+    boolean proton = needsProton(path);
 
     specificationDao.save(
         new ApplicationSpecificationsEntity(
@@ -169,8 +170,8 @@ public class AddApplicationController {
   }
 
   // hope you're happy now
-  private static boolean looksLikeWindowsExe(String path) {
-    if (!fileExists(path)) return false;
+  private static boolean needsProton(String path) {
+    if (Os.current() != Os.LINUX || !fileExists(path)) return false;
     try {
       return ApplicationLauncher.isWindowsExecutable(Path.of(path));
     } catch (RuntimeException e) {
