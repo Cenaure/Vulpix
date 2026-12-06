@@ -25,9 +25,7 @@ public class FriendshipController {
     UUID userId = UUID.fromString(jwt.getSubject());
     User user = this.authService.getMe(userId);
 
-    return this.friendshipService.findFriends(user.id()).stream()
-        .map(User::toUserDto)
-        .toList();
+    return this.friendshipService.findFriends(user.id()).stream().map(User::toUserDto).toList();
   }
 
   @DeleteMapping("/{friendId}")

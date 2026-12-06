@@ -1,6 +1,5 @@
 package sk.upjs.ics.vulpix_server.modules.users;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;

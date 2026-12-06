@@ -33,7 +33,8 @@ public class FriendshipService {
   // region: # Modify
 
   public void sendRequest(UUID fromId, UUID toId) {
-    if (fromId.equals(toId)) throw new BadRequestException(ApiExceptionCodes.CANNOT_FRIEND_YOURSELF);
+    if (fromId.equals(toId))
+      throw new BadRequestException(ApiExceptionCodes.CANNOT_FRIEND_YOURSELF);
 
     // throws USER_NOT_FOUND for missing or deactivated users
     this.userService.findById(toId);

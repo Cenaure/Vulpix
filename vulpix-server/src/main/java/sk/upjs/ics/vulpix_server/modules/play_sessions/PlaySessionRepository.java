@@ -2,7 +2,6 @@ package sk.upjs.ics.vulpix_server.modules.play_sessions;
 
 import static sk.upjs.ics.vulpix_server.common.utils.MapperHelpers.mapToInstant;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -141,7 +140,8 @@ public class PlaySessionRepository {
         .list();
   }
 
-  public Optional<RecentActivity> currentActivity(UUID requested, UUID requester, long timeoutSeconds) {
+  public Optional<RecentActivity> currentActivity(
+      UUID requested, UUID requester, long timeoutSeconds) {
     return this.jdbc
         .sql(
             """

@@ -26,11 +26,6 @@ public record User(
   }
 
   public UserDto toUserDto() {
-    return new UserDto(
-        this.id(),
-        this.username(),
-        this.avatarImg(),
-        this.lastSeenAt()
-    );
+    return new UserDto(this.id(), this.username(), this.avatarImg(), this.lastSeenAt());
   }
 }

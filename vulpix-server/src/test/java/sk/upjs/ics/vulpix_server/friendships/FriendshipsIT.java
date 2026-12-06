@@ -128,8 +128,12 @@ public class FriendshipsIT {
         .expectStatus()
         .isNoContent();
 
-    assertThat(this.getFriends(this.firstUserToken)).extracting(UserDto::id).containsExactly(this.secondUserId);
-    assertThat(this.getFriends(this.secondUserToken)).extracting(UserDto::id).containsExactly(this.firstUserId);
+    assertThat(this.getFriends(this.firstUserToken))
+        .extracting(UserDto::id)
+        .containsExactly(this.secondUserId);
+    assertThat(this.getFriends(this.secondUserToken))
+        .extracting(UserDto::id)
+        .containsExactly(this.firstUserId);
     assertThat(this.getIncoming(this.secondUserToken)).isEmpty();
   }
 

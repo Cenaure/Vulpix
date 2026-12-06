@@ -1,6 +1,5 @@
 package sk.upjs.ics.vulpix_server.modules.users;
 
-import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -39,10 +38,9 @@ public class UserController {
   }
 
   @GetMapping("/search")
-  public ResponseEntity<UserDto> search(
-      @RequestParam String username
-  ) {
-    return this.userService.findByUsername(username)
+  public ResponseEntity<UserDto> search(@RequestParam String username) {
+    return this.userService
+        .findByUsername(username)
         .map(User::toUserDto)
         .map(ResponseEntity::ok)
         .orElseGet(() -> ResponseEntity.noContent().build());
