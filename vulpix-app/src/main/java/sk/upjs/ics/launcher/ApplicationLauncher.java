@@ -24,7 +24,7 @@ public class ApplicationLauncher {
     return switch (kind) {
       case RunnerKind.LINUX_NATIVE -> new LinuxNativeApplicationRunner(specifications);
       case RunnerKind.LINUX_PROTON -> new LinuxProtonApplicationRunner(specifications);
-      // case RunnerKind.WINDOWS_NATIVE -> new WindowsApplicationRunner(specifications);
+      case RunnerKind.WINDOWS_NATIVE -> new WindowsApplicationRunner(specifications);
       default -> null;
     };
   }
@@ -57,7 +57,7 @@ public class ApplicationLauncher {
     }
   }
 
-  private static boolean isWindowsExecutable(Path filePath) {
+  public static boolean isWindowsExecutable(Path filePath) {
     byte[] bytes;
 
     try (InputStream inputStream = Files.newInputStream(filePath); ) {
