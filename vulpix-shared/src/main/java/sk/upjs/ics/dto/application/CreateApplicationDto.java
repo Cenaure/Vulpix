@@ -5,5 +5,6 @@ import jakarta.validation.constraints.Size;
 
 public record CreateApplicationDto(
     @NotBlank @Size(max = 200) String name,
-    @NotBlank @Size(max = 200) String protonVersion,
-    @NotBlank @Size(max = 200) String launchOptions) {}
+    @Size(max = 200) String protonVersion, // optional native Linux / Windows have none,
+    @Size(max = 200) String launchOptions) // optional
+{}

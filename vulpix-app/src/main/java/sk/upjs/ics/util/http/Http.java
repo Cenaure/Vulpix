@@ -78,11 +78,11 @@ public class Http {
 
   private <T> T send(Supplier<HttpRequest.Builder> builder, Class<T> responseType) {
     HttpResponse<String> response = execute(builder.get());
+    if (response.statusCode() == 401 && tryRefresh()) {
+      response = execute(builder.get());
+    }
 
     int status = response.statusCode();
-    if (status == 401 && tryRefresh()) {
-      execute(builder.get());
-    }
 
     if (status < 200 || status >= 300) {
       throw new ApiException(status, parseErrorCode(status, response.body()));
