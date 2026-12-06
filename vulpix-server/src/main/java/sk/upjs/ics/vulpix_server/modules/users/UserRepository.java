@@ -15,7 +15,7 @@ import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 public class UserRepository {
   private final JdbcClient jdbc;
 
-  private static final RowMapper<User> mapper =
+  public static final RowMapper<User> MAPPER =
       (rs, rn) ->
           new User(
               rs.getObject("id", UUID.class),
@@ -39,7 +39,7 @@ public class UserRepository {
         .param("email", email)
         .param("password_hash", passwordHash)
         .param("avatar_img", avatarImg)
-        .query(mapper)
+        .query(MAPPER)
         .single();
   }
 
@@ -51,7 +51,7 @@ public class UserRepository {
             WHERE id = :id AND deactivated_at IS NULL
             """)
         .param("id", id)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -63,7 +63,7 @@ public class UserRepository {
             WHERE email = :email AND deactivated_at IS NULL
             """)
         .param("email", email)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -75,7 +75,7 @@ public class UserRepository {
             WHERE username = :username AND deactivated_at IS NULL
             """)
         .param("username", username)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -88,7 +88,7 @@ public class UserRepository {
             RETURNING id, username, email, password_hash, avatar_img, created_at, deactivated_at, last_login_at, last_seen_at
             """)
         .param("id", id)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 
@@ -113,7 +113,7 @@ public class UserRepository {
             """)
         .param("id", id)
         .param("avatar_url", newAvatarUUID)
-        .query(mapper)
+        .query(MAPPER)
         .optional();
   }
 

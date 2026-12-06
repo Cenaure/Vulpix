@@ -1,5 +1,6 @@
 package sk.upjs.ics.vulpix_server.modules.users;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,10 @@ public class UserService {
 
   public Optional<User> findByEmail(String email) {
     return this.userRepository.findByEmail(email);
+  }
+
+  public Optional<User> findByUsername(String username) {
+    return this.userRepository.findByUsername(username);
   }
 
   // endregion: # Find
