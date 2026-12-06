@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import sk.upjs.ics.launcher.runners.*;
+import sk.upjs.ics.util.Os;
 
 public class ApplicationLauncher {
 
@@ -24,7 +25,7 @@ public class ApplicationLauncher {
     return switch (kind) {
       case RunnerKind.LINUX_NATIVE -> new LinuxNativeApplicationRunner(specifications);
       case RunnerKind.LINUX_PROTON -> new LinuxProtonApplicationRunner(specifications);
-      // case RunnerKind.WINDOWS_NATIVE -> new WindowsApplicationRunner(specifications);
+      case RunnerKind.WINDOWS_NATIVE -> new WindowsApplicationRunner(specifications);
       default -> null;
     };
   }
