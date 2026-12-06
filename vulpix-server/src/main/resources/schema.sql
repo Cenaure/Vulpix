@@ -98,7 +98,10 @@ CREATE TABLE IF NOT EXISTS play_sessions
     application_id UUID        NOT NULL REFERENCES applications (id) ON DELETE CASCADE,
     started_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
     finished_at    TIMESTAMPTZ,
-    CONSTRAINT ps_finished_at_rule CHECK ( finished_at IS NULL OR finished_at >= started_at )
+    last_ping_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+
+    CONSTRAINT ps_finished_at_rule CHECK ( finished_at IS NULL OR finished_at >= started_at ),
+    CONSTRAINT ps_last_ping_at_rule CHECK ( last_ping_at >= started_at AND last_ping_at <= finished_at )
 );
 CREATE UNIQUE INDEX IF NOT EXISTS unique_play_session_application_id
     ON play_sessions (application_id)
