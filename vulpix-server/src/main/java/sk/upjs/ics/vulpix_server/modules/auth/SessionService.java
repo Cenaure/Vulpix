@@ -11,10 +11,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import sk.upjs.ics.dto.auth.TokenPair;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.vulpix_server.common.exceptions.UnauthorizedException;
+import sk.upjs.ics.vulpix_server.common.utils.Sha256;
 import sk.upjs.ics.vulpix_server.modules.auth.tokens.RefreshTokenClaims;
 import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 
@@ -87,7 +89,7 @@ public class SessionService {
             UUID.fromString((String) res.getPayload().get("sessionId")));
 
     // Checks whether the session exists and is not revoked
-    String refreshTokenHash = this.sha256(refreshToken);
+    String refreshTokenHash = Sha256.hash(refreshToken);
     this.findByRefreshTokenHash(refreshTokenHash)
         .orElseThrow(() -> new UnauthorizedException(ApiExceptionCodes.UNAUTHORIZED));
 
@@ -119,7 +121,7 @@ public class SessionService {
 
     Instant expiresAt = now.plus(refreshTTLDays, ChronoUnit.DAYS);
 
-    String refreshTokenHash = this.sha256(tokens.refreshToken());
+    String refreshTokenHash = Sha256.hash(tokens.refreshToken());
     this.sessionRepository.create(sessionId, user.id(), refreshTokenHash, deviceInfo, expiresAt);
 
     return tokens;
@@ -128,7 +130,7 @@ public class SessionService {
   public TokenPair updateSessionToken(User user, UUID sessionId, Instant now) {
     TokenPair tokens = generateTokens(user, sessionId, now);
 
-    String refreshTokenHash = this.sha256(tokens.refreshToken());
+    String refreshTokenHash = Sha256.hash(tokens.refreshToken());
     this.sessionRepository
         .updateRefreshTokenHash(sessionId, refreshTokenHash)
         .orElseThrow(() -> new UnauthorizedException(ApiExceptionCodes.UNAUTHORIZED));
@@ -160,15 +162,9 @@ public class SessionService {
 
   // endregion: # Session Entity
 
-  // TODO move to idk static final sealed public protected ultra galaxy duo fold class
-  public String sha256(String token) {
-    try {
-      byte[] hash =
-          MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8));
-
-      return HexFormat.of().formatHex(hash);
-    } catch (NoSuchAlgorithmException e) {
-      throw new IllegalStateException("SHA-256 unavailable", e);
-    }
+  // Expired sessions cleanup
+  @Scheduled(cron = "0 0 0 * * *")
+  public void deleteExpired() {
+    this.sessionRepository.deleteExpired();
   }
 }

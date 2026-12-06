@@ -119,7 +119,6 @@ public class SessionRepository {
         .update();
   }
 
-  // TODO schedule deleting every day ??
   public Number deleteExpired() {
     return jdbc.sql(
             """
