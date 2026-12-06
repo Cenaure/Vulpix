@@ -3,6 +3,7 @@ package sk.upjs.ics.auth.ui;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ResourceBundle;
+import java.util.regex.Pattern;
 import javafx.concurrent.Task;
 import javafx.fxml.*;
 import javafx.scene.Node;
@@ -69,19 +70,27 @@ public class LoginController {
     hideError();
   }
 
+  private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
   @FXML
   private void onSubmit() {
     String email = emailField.getText().trim();
     String password = passwordField.getText();
     String username = usernameField.getText().trim();
 
-    if (email.isEmpty() || password.isEmpty()) {
+    if (email.isEmpty() || password.isEmpty() || (registerMode && username.isEmpty())) {
       showError("error.fieldsRequired");
       return;
     }
 
-    if (registerMode && username.isEmpty()) {
-      showError("error.fieldsRequired");
+    if (!EMAIL.matcher(email).matches()) {
+      showError("error.INVALID_EMAIL");
+      return;
+    }
+
+    // same limits as @Size(min = 8, max = 72) in SignInDto / SignUpDto
+    if (password.length() < 8 || password.length() > 72) {
+      showError("error.PASSWORD_LENGTH");
       return;
     }
 

@@ -30,19 +30,6 @@ public class Main extends Application {
     Router router = ctx.getBean(Router.class);
     if (ctx.getBean(AuthService.class).tryToLoadSession()) router.toLibrary();
     else router.toLogin();
-
-    //    var appDao = new InMemoryApplicationDao();
-
-    //    ApplicationDao applicationDao = daoFactory.INSTANCE.applicationDao();
-    //    CollectionDao collectionDao = daoFactory.INSTANCE.collectionDao();
-    //    ApplicationSpecificationsDao specificationsDao =
-    //        daoFactory.INSTANCE.applicationSpecificationsDao();
-    //
-    //    AppContext ctx =
-    //        new AppContext(
-    //            primaryStage, new MockAuthService(), applicationDao, collectionDao,
-    // specificationsDao);
-    //    ctx.showLogin();
   }
 
   @Override

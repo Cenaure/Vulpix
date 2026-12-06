@@ -26,8 +26,10 @@ import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
+import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.util.Os;
 
 @Component
 @Scope("prototype")
@@ -54,7 +56,7 @@ public class AddApplicationController {
   private void initialize() {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
-    boolean visible = isWindowsExecutable(pathField.getText());
+    boolean visible = needsProton(pathField.getText());
     protonBox.setVisible(visible);
     protonBox.setManaged(visible);
 
@@ -62,7 +64,7 @@ public class AddApplicationController {
         .textProperty()
         .addListener(
             (obs, oldValue, newValue) -> {
-              boolean show = isWindowsExecutable(newValue);
+              boolean show = needsProton(newValue);
               protonBox.setVisible(show);
               protonBox.setManaged(show);
             });
@@ -147,7 +149,7 @@ public class AddApplicationController {
                 privateCheck.isSelected(),
                 null));
 
-    boolean proton = isWindowsExecutable(path);
+    boolean proton = needsProton(path);
 
     specificationDao.save(
         new ApplicationSpecificationsEntity(
@@ -167,16 +169,14 @@ public class AddApplicationController {
     close();
   }
 
-  // TODO: govnokod, I can name linux executable as __.exe
-  // TODO: Alisa Zbaranska be nice and fix your shit
-  //                   _ |\_
-  //                   \` ..\
-  //              __,.-" =__Y=
-  //            ."        )
-  //      _    /   ,    \/\_
-  //     ((____|    )_-\ \_-`
-  private static boolean isWindowsExecutable(String path) {
-    return path != null && path.trim().toLowerCase().endsWith(".exe");
+  // hope you're happy now
+  private static boolean needsProton(String path) {
+    if (Os.current() != Os.LINUX || !fileExists(path)) return false;
+    try {
+      return ApplicationLauncher.isWindowsExecutable(Path.of(path));
+    } catch (RuntimeException e) {
+      return false;
+    }
   }
 
   private static boolean fileExists(String path) {

@@ -17,7 +17,9 @@ public class InMemoryApplicationDao implements ApplicationDao {
   private static final String[] DEMO_NAMES = {
     "Hollow Knight", "Celeste", "Stardew Valley", "Portal 2", "Terraria", "Dave the Diver"
   };
-  private static final int[] DEMO_MINUTES = {1520, 340, 4200, 610, 2750, 0};
+  private static final int[] DEMO_SECONDS = {
+    1520 * 60, 340 * 60, 4200 * 60, 610 * 60, 2750 * 60, 0
+  };
 
   private final Map<UUID, ApplicationEntity> store = new LinkedHashMap<>();
   private final Set<UUID> seededUsers = new HashSet<>();
@@ -45,7 +47,7 @@ public class InMemoryApplicationDao implements ApplicationDao {
             id,
             app.userId(),
             app.name(),
-            app.playedMinutes(),
+            app.playedSeconds(),
             app.backgroundImg(),
             app.logoImg(),
             app.iconImg(),
@@ -68,7 +70,7 @@ public class InMemoryApplicationDao implements ApplicationDao {
     for (int i = 0; i < DEMO_NAMES.length; i++) {
       save(
           new ApplicationEntity(
-              null, userId, DEMO_NAMES[i], DEMO_MINUTES[i], null, null, null, null, false, null));
+              null, userId, DEMO_NAMES[i], DEMO_SECONDS[i], null, null, null, null, false, null));
     }
   }
 }
