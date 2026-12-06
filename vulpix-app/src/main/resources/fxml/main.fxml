@@ -56,6 +56,7 @@
             <Label fx:id="detailPlayed" styleClass="muted"/>
             <Label fx:id="detailAdded" styleClass="muted"/>
             <Button fx:id="playButton" text="%main.play" maxWidth="Infinity" onAction="#onPlay"/>
+            <Button text="%main.edit" styleClass="secondary" maxWidth="Infinity" onAction="#onEditGame"/>
         </VBox>
     </right>
 </BorderPane>

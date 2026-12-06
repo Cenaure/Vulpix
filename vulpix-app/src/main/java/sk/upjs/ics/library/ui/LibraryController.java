@@ -1,11 +1,12 @@
 package sk.upjs.ics.library.ui;
 
 import java.nio.file.Path;
-import java.time.Duration;
-import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.*;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -23,11 +24,15 @@ import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
+import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.launcher.runners.RunnerSpecifications;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.play.dao.PlaySessionDao;
 import sk.upjs.ics.util.Router;
+import sk.upjs.ics.util.http.ApiErrorMessages;
+import sk.upjs.ics.util.http.ApiException;
 
 @Component
 @Scope("prototype")
@@ -40,6 +45,7 @@ public class LibraryController {
   private final ApplicationDao applicationDao;
   private final AuthService authService;
   private final ApplicationSpecificationsDao specificationsDao;
+  private final PlaySessionDao playSessionDao;
   private final ApplicationLauncher appLauncher = new ApplicationLauncher();
 
   @FXML private ResourceBundle resources;
@@ -211,16 +217,39 @@ public class LibraryController {
 
     ApplicationSpecificationsEntity s = specifications.get();
 
-    Task<Long> task =
+    Task<Void> task =
         new Task<>() {
           @Override
-          protected Long call() throws Exception {
-            Instant start = Instant.now();
-            appLauncher.runApplication(
-                Path.of(s.applicationPath()),
-                this::updateMessage,
-                new RunnerSpecifications(s.protonVersion(), s.winePrefix()));
-            return Duration.between(start, Instant.now()).toSeconds();
+          protected Void call() throws Exception {
+            startSession(app.id());
+            ScheduledExecutorService pinger =
+                Executors.newSingleThreadScheduledExecutor(
+                    r -> {
+                      Thread t = new Thread(r, "play-ping");
+                      t.setDaemon(true);
+                      return t;
+                    });
+            pinger.scheduleAtFixedRate(
+                () -> {
+                  try {
+                    playSessionDao.ping(app.id());
+                  } catch (RuntimeException e) {
+                    System.out.println("Ping failed" + e.getMessage());
+                  }
+                },
+                60,
+                60,
+                TimeUnit.SECONDS);
+            try {
+              appLauncher.runApplication(
+                  Path.of(s.applicationPath()),
+                  this::updateMessage,
+                  new RunnerSpecifications(s.protonVersion(), s.winePrefix()));
+            } finally {
+              pinger.shutdownNow();
+              playSessionDao.finish(app.id());
+            }
+            return null;
           }
         };
     playButton.setDisable(true);
@@ -228,37 +257,39 @@ public class LibraryController {
     task.setOnSucceeded(
         e -> {
           resetPlayButton();
-          applicationDao.save(withPlayedSeconds(app, app.playedSeconds() + task.getValue()));
           loadApplications(app.userId());
         });
 
     task.setOnFailed(
         e -> {
           resetPlayButton();
-          new Alert(Alert.AlertType.ERROR, resources.getString("error.launchFailed")).showAndWait();
+          loadApplications(app.userId());
+          Throwable error = task.getException();
+          String msg =
+              error instanceof ApiException
+                  ? ApiErrorMessages.message(error, resources)
+                  : resources.getString("error.launchFailed");
+
+          new Alert(Alert.AlertType.ERROR, msg).showAndWait();
         });
     Thread t = new Thread(task, "game");
     t.setDaemon(true);
     t.start();
   }
 
+  private void startSession(UUID appID) {
+    try {
+      playSessionDao.start(appID);
+    } catch (ApiException e) {
+      if (e.getCode() != ApiExceptionCodes.PLAY_SESSION_ALREADY_STARTED) throw e;
+      playSessionDao.finish(appID);
+      playSessionDao.start(appID);
+    }
+  }
+
   private void resetPlayButton() {
     playButton.setDisable(false);
     playButton.setText(resources.getString("main.play"));
-  }
-
-  private static ApplicationEntity withPlayedSeconds(ApplicationEntity appEn, long seconds) {
-    return new ApplicationEntity(
-        appEn.id(),
-        appEn.userId(),
-        appEn.name(),
-        seconds,
-        appEn.backgroundImg(),
-        appEn.logoImg(),
-        appEn.iconImg(),
-        appEn.coverImg(),
-        appEn.isPrivate(),
-        appEn.addedAt());
   }
 
   @FXML
@@ -272,5 +303,12 @@ public class LibraryController {
     selectedApp = null;
     gamesPane.getChildren().forEach(n -> n.getStyleClass().remove("selected"));
     showDetail(null);
+  }
+
+  @FXML
+  private void onEditGame() {
+    ApplicationEntity app = selectedApp;
+    if (app == null) return;
+    router.openEditApplication(app, () -> loadApplications(app.userId()));
   }
 }

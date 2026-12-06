@@ -54,6 +54,11 @@ public class Http {
     send(() -> request(path).POST(HttpRequest.BodyPublishers.noBody()), Void.class);
   }
 
+  /** POST without a request body, with a response body. */
+  public <T> T post(String path, Class<T> responseType) {
+    return send(() -> request(path).POST(HttpRequest.BodyPublishers.noBody()), responseType);
+  }
+
   public <T> T put(String path, Object body, Class<T> responseType) {
     return send(() -> request(path).PUT(json(body)), responseType);
   }

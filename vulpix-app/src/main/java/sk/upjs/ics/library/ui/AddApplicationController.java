@@ -4,14 +4,12 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Objects;
 import java.util.ResourceBundle;
+import java.util.UUID;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
@@ -41,6 +39,10 @@ public class AddApplicationController {
   private final ApplicationDao applicationDao;
   private final ApplicationSpecificationsDao specificationDao;
 
+  @FXML private Button editButton;
+
+  private ApplicationEntity editingApplication;
+
   @FXML private ResourceBundle resources;
   @FXML private TextField nameField;
   @FXML private TextField pathField;
@@ -51,6 +53,10 @@ public class AddApplicationController {
   @FXML private ListView<CollectionEntity> collectionsList;
   @FXML private CheckBox privateCheck;
   @FXML private Label errorLabel;
+  @FXML private Label titleLabel;
+  @FXML private Button saveButton;
+
+  private ApplicationEntity editing;
 
   @FXML
   private void initialize() {
@@ -135,9 +141,9 @@ public class AddApplicationController {
   private void saveApplication(String name, String path) {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
-    ApplicationEntity saved =
-        applicationDao.save(
-            new ApplicationEntity(
+    ApplicationEntity toSave =
+        editing == null
+            ? new ApplicationEntity(
                 null,
                 profile.id(),
                 name,
@@ -147,7 +153,20 @@ public class AddApplicationController {
                 null,
                 null,
                 privateCheck.isSelected(),
-                null));
+                null)
+            : new ApplicationEntity(
+                editing.id(),
+                editing.userId(),
+                name,
+                editing.playedSeconds(),
+                editing.backgroundImg(),
+                editing.logoImg(),
+                editing.iconImg(),
+                editing.coverImg(),
+                privateCheck.isSelected(),
+                editing.addedAt());
+
+    ApplicationEntity saved = applicationDao.save(toSave); // POST when new, PUT when editing
 
     boolean proton = needsProton(path);
 
@@ -159,8 +178,13 @@ public class AddApplicationController {
             proton ? emptyToNull(winePrefixField.getText()) : null,
             emptyToNull(launchOptionsField.getText())));
 
-    for (CollectionEntity collection : collectionsList.getSelectionModel().getSelectedItems()) {
-      collectionDao.addApplication(collection.id(), saved.id());
+    // add to newly selected collections, remove from deselected ones
+    List<CollectionEntity> selected = collectionsList.getSelectionModel().getSelectedItems();
+    for (CollectionEntity c : collectionsList.getItems()) {
+      boolean wasIn = editing != null && isInCollection(c, saved.id());
+      boolean isIn = selected.contains(c);
+      if (isIn && !wasIn) collectionDao.addApplication(c.id(), saved.id());
+      if (!isIn && wasIn) collectionDao.removeApplication(c.id(), saved.id());
     }
   }
 
@@ -199,5 +223,33 @@ public class AddApplicationController {
 
   private void close() {
     ((Stage) nameField.getScene().getWindow()).close();
+  }
+
+  public void edit(ApplicationEntity app) {
+    editing = app;
+    titleLabel.setText(resources.getString("add.editTitle"));
+    saveButton.setText(resources.getString("add.saveChanges"));
+
+    nameField.setText(app.name());
+    privateCheck.setSelected(app.isPrivate());
+
+    specificationDao
+        .getByApplicationId(app.id())
+        .ifPresent(
+            s -> {
+              pathField.setText(s.applicationPath()); // listener shows/hides the Proton box
+              protonVersionField.setText(Objects.requireNonNullElse(s.protonVersion(), ""));
+              winePrefixField.setText(Objects.requireNonNullElse(s.winePrefix(), ""));
+              launchOptionsField.setText(Objects.requireNonNullElse(s.launchOptions(), ""));
+            });
+
+    for (CollectionEntity c : collectionsList.getItems()) {
+      if (isInCollection(c, app.id())) collectionsList.getSelectionModel().select(c);
+    }
+  }
+
+  private boolean isInCollection(CollectionEntity collection, UUID applicationId) {
+    return collectionDao.getApplications(collection.id()).stream()
+        .anyMatch(a -> a.id().equals(applicationId));
   }
 }
