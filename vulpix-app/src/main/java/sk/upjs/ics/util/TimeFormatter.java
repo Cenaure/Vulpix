@@ -7,7 +7,8 @@ import org.springframework.stereotype.Component;
 @NoArgsConstructor
 public class TimeFormatter {
 
-  public static String formatMinutes(String str, int minutes) {
-    return String.format(str, minutes / 60, minutes % 60);
+  // db stores seconds
+  public static String formatSeconds(String str, long seconds) {
+    return String.format(str, seconds / 3600, (seconds % 3600) / 60);
   }
 }

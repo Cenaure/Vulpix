@@ -9,7 +9,6 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.function.Supplier;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
@@ -20,7 +19,6 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-
 
 @Component
 @RequiredArgsConstructor

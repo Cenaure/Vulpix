@@ -4,7 +4,6 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ResourceBundle;
 import java.util.regex.Pattern;
-
 import javafx.concurrent.Task;
 import javafx.fxml.*;
 import javafx.scene.Node;

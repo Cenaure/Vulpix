@@ -15,6 +15,7 @@ import javafx.scene.layout.VBox;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
+import sk.upjs.ics.auth.AuthService;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.auth.UserProfileDto;
@@ -22,7 +23,6 @@ import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.util.Router;
-import sk.upjs.ics.auth.AuthService;
 
 @Component
 @Scope("prototype")
@@ -162,8 +162,8 @@ public class LibraryController {
     detailAdded.setText(resources.getString("main.added") + " " + addedDate);
   }
 
-  private String formatPlayed(int minutes) {
-    return String.format(resources.getString("main.played"), minutes / 60, minutes % 60);
+  private String formatPlayed(long seconds) {
+    return String.format(resources.getString("main.played"), seconds / 3600, (seconds % 3600) / 60);
   }
 
   @FXML

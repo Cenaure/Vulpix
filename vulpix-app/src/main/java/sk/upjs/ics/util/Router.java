@@ -5,9 +5,9 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.library.ui.AddApplicationController;
 import sk.upjs.ics.util.fxml.FxmlLoader;
 import sk.upjs.ics.util.fxml.Scene;
-import sk.upjs.ics.library.ui.AddApplicationController;
 
 @Component
 @RequiredArgsConstructor

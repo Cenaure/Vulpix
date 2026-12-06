@@ -1,6 +1,6 @@
 package sk.upjs.ics.profile.ui;
 
-import static sk.upjs.ics.util.TimeFormatter.formatMinutes;
+import static sk.upjs.ics.util.TimeFormatter.formatSeconds;
 
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -12,7 +12,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
-import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -27,11 +26,11 @@ import sk.upjs.ics.util.Router;
 @Scope("prototype")
 @RequiredArgsConstructor
 public class ProfileController {
-  //  private final AppContext appContext;
 
   private final SessionStore sessionStore;
   private final ApplicationDao applicationDao;
   private final CollectionDao collectionDao;
+  private final Router router;
 
   @FXML private ResourceBundle resources;
   @FXML private Label avatarLetter;
@@ -68,7 +67,8 @@ public class ProfileController {
     DateTimeFormatter fmt =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(resources.getLocale())
-            .withZone(ZoneId.systemDefault());;
+            .withZone(ZoneId.systemDefault());
+    ;
     String never = resources.getString("profile.never");
 
     memberSinceLabel.setText(profile.createdAt() == null ? never : fmt.format(profile.createdAt()));
@@ -77,10 +77,10 @@ public class ProfileController {
   }
 
   public void showStatistics(UserProfileDto profile, List<ApplicationEntity> apps) {
-    int totalMinutes = apps.stream().mapToInt(ApplicationEntity::playedSeconds).sum();
+    long totalSeconds = apps.stream().mapToLong(ApplicationEntity::playedSeconds).sum();
 
     gamesCountLabel.setText(String.valueOf(apps.size()));
-    playtimeLabel.setText(formatMinutes(resources.getString("time.hm"), totalMinutes));
+    playtimeLabel.setText(formatSeconds(resources.getString("time.hm"), totalSeconds));
 
     int collectionsCount = collectionDao.getAllByUser(profile.id()).size();
 
@@ -100,7 +100,7 @@ public class ProfileController {
                         ? null
                         : app.name()
                             + "  ·  "
-                            + formatMinutes(resources.getString("time.hm"), app.playedSeconds()));
+                            + formatSeconds(resources.getString("time.hm"), app.playedSeconds()));
               }
             });
     topGamesList
@@ -108,13 +108,13 @@ public class ProfileController {
         .setAll(
             apps.stream()
                 .filter(a -> a.playedSeconds() > 0)
-                .sorted(Comparator.comparingInt(ApplicationEntity::playedSeconds).reversed())
+                .sorted(Comparator.comparingLong(ApplicationEntity::playedSeconds).reversed())
                 .limit(5)
                 .toList());
   }
 
   @FXML
   private void onClose() {
-    ((Stage) usernameLabel.getScene().getWindow()).close();
+    router.toLibrary();
   }
 }
