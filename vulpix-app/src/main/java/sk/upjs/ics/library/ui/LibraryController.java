@@ -367,6 +367,11 @@ public class LibraryController {
             });
   }
 
+  @FXML
+  private void onShowSettings() {
+    router.openSettings();
+  }
+
   private void setUpCollectionsList() {
     collectionsList.setCellFactory(
         lv -> {

@@ -6,12 +6,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.List;
+import java.util.Properties;
 import java.util.PropertyResourceBundle;
 import java.util.ResourceBundle;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
+import sk.upjs.ics.settings.AppSettings;
 
 class ApiErrorMessagesTest {
 
@@ -51,6 +54,19 @@ class ApiErrorMessagesTest {
     }
     assertTrue(bundle.containsKey("error.NETWORK_ERROR"));
     assertTrue(bundle.containsKey(ApiErrorMessages.UNKNOWN));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"en", "sk", "ru", "uk"})
+  void everyThemeIsTranslated(String lang) throws IOException {
+    Properties bundle = new Properties();
+    try (InputStream in = getClass().getResourceAsStream("/lang_" + lang + ".properties")) {
+      bundle.load(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+    }
+    for (String theme : List.of(AppSettings.DARK, AppSettings.LIGHT)) {
+      String key = "settings.theme." + theme;
+      assertTrue(bundle.containsKey(key), "lang_" + lang + " is missing " + key);
+    }
   }
 
   // Loads one exact file, without ResourceBundle's locale fallback hiding a missing key

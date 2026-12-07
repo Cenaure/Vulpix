@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="sk.upjs.ics.settings.ui.SettingsController"
+      styleClass="dialog-root" spacing="10" prefWidth="480">
+
+    <Label text="%settings.title" styleClass="title"/>
+
+    <Label text="%settings.language" styleClass="muted"/>
+    <ComboBox fx:id="languageBox" maxWidth="Infinity"/>
+
+    <Label text="%settings.theme" styleClass="muted"/>
+    <ComboBox fx:id="themeBox" maxWidth="Infinity"/>
+
+    <Separator/>
+
+    <Label text="%settings.sessions" styleClass="muted"/>
+    <ListView fx:id="sessionsList" prefHeight="160" VBox.vgrow="ALWAYS"/>
+    <Button text="%settings.revokeAll" styleClass="danger" maxWidth="Infinity" onAction="#onRevokeAll"/>
+
+    <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
+
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <Button text="%settings.cancel" styleClass="secondary" onAction="#onCancel"/>
+        <Button text="%settings.save" defaultButton="true" onAction="#onSave"/>
+    </HBox>
+</VBox>
