@@ -1,6 +1,12 @@
 package sk.upjs.ics.auth;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.dao.AuthDao;
@@ -56,6 +62,32 @@ public class AuthService {
     store.setSession(tokens, null);
     UserProfileDto user = authDao.me();
     store.setSession(tokens, user);
+  }
+
+  public List<SessionDto> mySessions() {
+    return authDao.mySessions().sessions();
+  }
+
+  public void revokeAllSessions() {
+    try {
+      authDao.revokeAllSessions();
+    } finally {
+      store.clearSession();
+    }
+  }
+
+  public Optional<UUID> currentSessionId() {
+    return store
+        .getTokenPair()
+        .map(TokenPair::accessToken)
+        .map(
+            token -> {
+              String payload =
+                  new String(
+                      Base64.getUrlDecoder().decode(token.split("\\.")[1]), StandardCharsets.UTF_8);
+              Matcher m = Pattern.compile("\"sessionId\"\\s*:\\s*\"([^\"]+)\"").matcher(payload);
+              return m.find() ? UUID.fromString(m.group(1)) : null;
+            });
   }
 
   // todo other authDao methods

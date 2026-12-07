@@ -28,6 +28,7 @@
             <TextField fx:id="searchField" promptText="%main.search" HBox.hgrow="ALWAYS"/>
 
             <Button text="%main.addGame" onAction="#onAddGame"/>
+            <Button text="%main.settings" styleClass="secondary" onAction="#onShowSettings"/>
             <Button styleClass="user-chip" onAction="#onShowProfile">
                 <graphic>
                     <HBox spacing="8" alignment="CENTER_LEFT">

@@ -11,11 +11,13 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.stereotype.Component;
+import sk.upjs.ics.settings.SettingsStore;
 
 @Component
 @RequiredArgsConstructor
 public class FxmlLoader {
   private final AnnotationConfigApplicationContext ctx;
+  private final SettingsStore settingsStore;
 
   public <T> T open(Scene window, Stage stage) {
     try {
@@ -40,9 +42,14 @@ public class FxmlLoader {
                   .toExternalForm());
 
       scene.getStylesheets().addAll(stylesheets);
+      if (settingsStore.isLight()) {
+        scene.getRoot().getStyleClass().add("light");
+      }
 
-      stage.setMinWidth(1024);
-      stage.setMinHeight(576);
+      if (stage.getOwner() == null) {
+        stage.setMinWidth(1024);
+        stage.setMinHeight(576);
+      }
 
       stage.setMaxHeight(window.maxHeight());
       stage.setMaxWidth(window.maxWidth());

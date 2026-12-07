@@ -61,4 +61,8 @@ public class Router {
       c.edit(app);
     }
   }
+
+  public void openSettings() {
+    openProtected(Scene.SETTINGS, openDialog(Scene.SETTINGS.title()));
+  }
 }
