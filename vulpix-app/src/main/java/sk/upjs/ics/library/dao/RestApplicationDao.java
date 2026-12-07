@@ -1,6 +1,7 @@
 package sk.upjs.ics.library.dao;
 
-import java.time.ZoneOffset;
+import static sk.upjs.ics.util.DtoToEntity.toEntity;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -74,19 +75,5 @@ public class RestApplicationDao implements ApplicationDao {
 
   private UUID myId() {
     return sessionStore.requireUserProfile().id();
-  }
-
-  private static ApplicationEntity toEntity(ApplicationDto dto, UUID userId) {
-    return new ApplicationEntity(
-        dto.id(),
-        userId,
-        dto.name(),
-        dto.playedSeconds() == null ? 0 : dto.playedSeconds(),
-        dto.backgroundImage(),
-        dto.logoImg(),
-        dto.iconImg(),
-        dto.coverImg(),
-        Boolean.TRUE.equals(dto.isPrivate()),
-        dto.addedAt() == null ? null : dto.addedAt().atOffset(ZoneOffset.UTC));
   }
 }

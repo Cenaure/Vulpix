@@ -11,6 +11,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -59,6 +60,7 @@ public class LibraryController {
   @FXML private Label detailPlayed;
   @FXML private Label detailAdded;
   @FXML private Button playButton;
+  @FXML private Button deleteButton;
 
   private CollectionEntity selectedCollection;
   private List<ApplicationEntity> currentApps = new ArrayList<>();
@@ -69,7 +71,8 @@ public class LibraryController {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
     userLabel.setText(profile.username());
-    collectionsList.getItems().setAll(collectionDao.getAllByUser(profile.id()));
+    setUpCollectionsList();
+    reloadCollections();
 
     collectionsList
         .getSelectionModel()
@@ -84,6 +87,7 @@ public class LibraryController {
     searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
 
     loadApplications(profile.id());
+    deleteButton.disableProperty().bind(playButton.disableProperty());
   }
 
   private void loadApplications(UUID userId) {
@@ -310,5 +314,117 @@ public class LibraryController {
     ApplicationEntity app = selectedApp;
     if (app == null) return;
     router.openEditApplication(app, () -> loadApplications(app.userId()));
+  }
+
+  @FXML
+  private void onDeleteGame() {
+    ApplicationEntity app = selectedApp;
+    if (app == null) return;
+    Alert confirm =
+        new Alert(
+            Alert.AlertType.CONFIRMATION,
+            String.format(resources.getString("main.deleteGameConfirm"), app.name()),
+            ButtonType.OK,
+            ButtonType.CANCEL);
+    confirm.initOwner(gamesPane.getScene().getWindow());
+    confirm.setHeaderText(null);
+    if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+
+    try {
+      applicationDao.delete(app.id());
+    } catch (RuntimeException e) {
+      showError(e);
+      return;
+    }
+    specificationsDao.delete(app.id());
+    selectedApp = null;
+    loadApplications(app.userId());
+  }
+
+  @FXML
+  private void onNewCollection() {
+    TextInputDialog dialog = new TextInputDialog();
+    dialog.initOwner(collectionsList.getScene().getWindow());
+    dialog.setTitle(resources.getString("main.newCollection"));
+    dialog.setHeaderText(null);
+
+    dialog.setContentText(resources.getString("main.collectionName"));
+    dialog
+        .showAndWait()
+        .map(String::trim)
+        .filter(name -> !name.isEmpty())
+        .ifPresent(
+            name -> {
+              try {
+                UserProfileDto profile = sessionStore.requireUserProfile();
+                CollectionEntity created =
+                    collectionDao.save(new CollectionEntity(null, profile.id(), name));
+                reloadCollections();
+                collectionsList.getSelectionModel().select(created);
+              } catch (RuntimeException e) {
+                showError(e);
+              }
+            });
+  }
+
+  private void setUpCollectionsList() {
+    collectionsList.setCellFactory(
+        lv -> {
+          ListCell<CollectionEntity> cell =
+              new ListCell<>() {
+                @Override
+                protected void updateItem(CollectionEntity item, boolean empty) {
+                  super.updateItem(item, empty);
+                  setText(empty || item == null ? null : item.name());
+                }
+              };
+          MenuItem delete = new MenuItem(resources.getString("main.deleteCollection"));
+          delete.setOnAction(e -> deleteCollection(cell.getItem()));
+          ContextMenu menu = new ContextMenu(delete);
+
+          cell.emptyProperty()
+              .addListener((obs, wasEmpty, isEmpty) -> cell.setContextMenu(isEmpty ? null : menu));
+          return cell;
+        });
+    collectionsList.setOnKeyPressed(
+        e -> {
+          CollectionEntity selected = collectionsList.getSelectionModel().getSelectedItem();
+          if (e.getCode() == KeyCode.DELETE && selected != null) deleteCollection(selected);
+        });
+  }
+
+  private void deleteCollection(CollectionEntity collection) {
+    Alert confirm =
+        new Alert(
+            Alert.AlertType.CONFIRMATION,
+            String.format(resources.getString("main.deleteCollectionConfirm"), collection.name()),
+            ButtonType.OK,
+            ButtonType.CANCEL);
+    confirm.initOwner(collectionsList.getScene().getWindow());
+    confirm.setHeaderText(null);
+    if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+    try {
+      collectionDao.delete(collection.id());
+    } catch (RuntimeException e) {
+      showError(e);
+      return;
+    }
+    if (collection.equals(selectedCollection)) {
+      selectedCollection = null;
+      loadApplications(collection.userId());
+    }
+    reloadCollections();
+  }
+
+  private void showError(Throwable error) {
+    new Alert(Alert.AlertType.ERROR, ApiErrorMessages.message(error, resources)).showAndWait();
+  }
+
+  private void reloadCollections() {
+    UserProfileDto profile = sessionStore.requireUserProfile();
+    collectionsList.getItems().setAll(collectionDao.getAllByUser(profile.id()));
+    if (selectedCollection != null && collectionsList.getItems().contains(selectedCollection)) {
+      collectionsList.getSelectionModel().select(selectedCollection);
+    }
   }
 }

@@ -28,6 +28,7 @@ import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.util.Os;
+import sk.upjs.ics.util.http.ApiErrorMessages;
 
 @Component
 @Scope("prototype")
@@ -133,7 +134,17 @@ public class AddApplicationController {
       return;
     }
 
-    saveApplication(name, path);
+    try {
+      saveButton.setDisable(true);
+      saveApplication(name, path);
+    } catch (RuntimeException e) {
+      saveButton.setDisable(false);
+      errorLabel.setText(ApiErrorMessages.message(e, resources));
+      errorLabel.setVisible(true);
+      errorLabel.setManaged(true);
+      return;
+    }
+    saveButton.setDisable(false);
     onSaved.run();
     close();
   }

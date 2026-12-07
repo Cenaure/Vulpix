@@ -68,6 +68,11 @@ public class Http {
     send(() -> request(path).DELETE(), Void.class);
   }
 
+  /** DELETE with a request body and a response body. */
+  public <T> T delete(String path, Object body, Class<T> responseType) {
+    return send(() -> request(path).method("DELETE", json(body)), responseType);
+  }
+
   // endregion: # Public API
 
   // region: # Internals
