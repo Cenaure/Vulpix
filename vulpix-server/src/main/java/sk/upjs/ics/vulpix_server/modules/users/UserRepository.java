@@ -72,7 +72,7 @@ public class UserRepository {
             """
             SELECT id, username, email, password_hash, avatar_img, created_at, deactivated_at, last_login_at, last_seen_at
             FROM users
-            WHERE username = :username AND deactivated_at IS NULL
+            WHERE lower(username) = lower(:username) AND deactivated_at IS NULL
             """)
         .param("username", username)
         .query(MAPPER)

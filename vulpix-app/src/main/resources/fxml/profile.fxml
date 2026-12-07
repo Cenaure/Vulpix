@@ -11,18 +11,28 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.image.ImageView?>
 
 <VBox prefWidth="576.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.profile.ui.ProfileController">
    <Region prefHeight="300.0" prefWidth="576.0" styleClass="profile-hero-image" />
     <VBox prefHeight="550.0" prefWidth="576.0" spacing="16.0" styleClass="dialog-root">
         <HBox alignment="CENTER_LEFT" spacing="16">
-            <StackPane minHeight="72" minWidth="72" prefHeight="72" prefWidth="72" styleClass="avatar">
-                <!--TODO: figure out avatars -->
+            <StackPane fx:id="avatarPane" minHeight="72" minWidth="72" prefHeight="72" prefWidth="72" onMouseClicked="#onChangeAvatar" styleClass="avatar, avatar-editable">
                 <Label fx:id="avatarLetter" styleClass="avatar-letter" />
+                <ImageView fx:id="avatarImage" fitHeight="72" fitWidth="72">
+                    <clip>
+                        <Circle centerX="36" centerY="36" radius="36" />
+                    </clip>
+                </ImageView>
+                <StackPane mouseTransparent="true" styleClass="avatar-edit-overlay">
+                    <Label text="&#xE3B4;" styleClass="ph-icon" style="-fx-font-weight: bold" />
+                </StackPane>
             </StackPane>
             <VBox spacing="2">
                 <Label fx:id="usernameLabel" styleClass="title" />
                 <Label fx:id="emailLabel" styleClass="muted" />
+                <Label fx:id="avatarErrorLabel" managed="false" styleClass="error" visible="false" />
             </VBox>
         </HBox>
 

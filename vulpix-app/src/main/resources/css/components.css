@@ -56,10 +56,6 @@
     -fx-alignment: center;
 }
 
-.progress-indicator.on-accent {
-    -fx-progress-color: white;
-}
-
 .hyperlink {
     -fx-text-fill: -accent;
     -fx-border-color: transparent;
@@ -77,10 +73,6 @@
 
 .hyperlink:focused {
     -fx-border-color: transparent;
-}
-
-.progress-indicator {
-    -fx-progress-color: -accent;
 }
 
 .check-box {
@@ -172,29 +164,24 @@
     -fx-text-fill: white;
 }
 
-.list-view,
-.table-view,
-.tree-view {
+.list-view {
     -fx-background-color: -surface;
     -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-border-radius: 4;
 }
 
-.list-cell,
-.tree-cell {
+.list-cell {
     -fx-background-color: transparent;
     -fx-text-fill: -fg;
     -fx-padding: 8 10;
 }
 
-.list-cell:filled:hover,
-.tree-cell:filled:hover {
+.list-cell:filled:hover {
     -fx-background-color: -surface-hover;
 }
 
-.list-cell:filled:selected,
-.tree-cell:filled:selected {
+.list-cell:filled:selected {
     -fx-background-color: -accent;
     -fx-text-fill: white;
 }
@@ -281,6 +268,20 @@
 
 .avatar-letter-small {
     -fx-font-size: 15px;
+}
+
+.avatar-editable {
+    -fx-cursor: hand;
+}
+
+.avatar-edit-overlay {
+    -fx-background-color: rgba(0, 0, 0, 0.5);
+    -fx-background-radius: 36;
+    -fx-opacity: 0;
+}
+
+.avatar-editable:hover .avatar-edit-overlay {
+    -fx-opacity: 1;
 }
 
 /*profile */

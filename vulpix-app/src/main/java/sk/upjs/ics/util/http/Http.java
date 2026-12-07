@@ -1,13 +1,16 @@
 package sk.upjs.ics.util.http;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -73,6 +76,19 @@ public class Http {
     return send(() -> request(path).method("DELETE", json(body)), responseType);
   }
 
+  /** PATCH with a multipart/form-data body containing a single file part. */
+  public <T> T patchFile(
+      String path, String partName, String fileName, byte[] content, Class<T> responseType) {
+    String boundary = "vulpix-" + UUID.randomUUID();
+    byte[] body = multipartFile(boundary, partName, fileName, content);
+    return send(
+        () ->
+            request(path)
+                .setHeader("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .method("PATCH", HttpRequest.BodyPublishers.ofByteArray(body)),
+        responseType);
+  }
+
   // endregion: # Public API
 
   // region: # Internals
@@ -81,7 +97,8 @@ public class Http {
     HttpRequest.Builder builder =
         HttpRequest.newBuilder(URI.create(BASE_URL + path))
             .timeout(Duration.ofSeconds(15))
-            .header("Accept", "application/json");
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json");
 
     sessionStore
         .getTokenPair()
@@ -93,6 +110,26 @@ public class Http {
 
   private HttpRequest.BodyPublisher json(Object body) {
     return HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body));
+  }
+
+  private byte[] multipartFile(String boundary, String partName, String fileName, byte[] content) {
+    String head =
+        "--"
+            + boundary
+            + "\r\n"
+            + "Content-Disposition: form-data; name=\""
+            + partName
+            + "\"; filename=\""
+            + fileName
+            + "\"\r\n"
+            + "Content-Type: application/octet-stream\r\n\r\n";
+    String tail = "\r\n--" + boundary + "--\r\n";
+
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    out.writeBytes(head.getBytes(StandardCharsets.UTF_8));
+    out.writeBytes(content);
+    out.writeBytes(tail.getBytes(StandardCharsets.UTF_8));
+    return out.toByteArray();
   }
 
   private <T> T send(Supplier<HttpRequest.Builder> builder, Class<T> responseType) {
@@ -143,7 +180,7 @@ public class Http {
   }
 
   private HttpResponse<String> execute(HttpRequest.Builder builder) {
-    HttpRequest request = builder.header("Content-Type", "application/json").build();
+    HttpRequest request = builder.build();
     try {
       return client.send(request, HttpResponse.BodyHandlers.ofString());
     } catch (IOException e) {

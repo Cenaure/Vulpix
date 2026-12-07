@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.dao.AuthDao;
 import sk.upjs.ics.dto.auth.*;
+import sk.upjs.ics.profile.service.UserService;
 
 @Component
 @RequiredArgsConstructor
@@ -18,6 +19,7 @@ public class AuthService {
   private final SessionStore store;
   private final AuthDao authDao;
   private final SystemTokenStore systemTokenStore;
+  private final UserService userService;
 
   // restores session using refresh token saved on disk
   public boolean tryToLoadSession() {
@@ -47,6 +49,11 @@ public class AuthService {
     store.setSession(tokens, null);
     UserProfileDto user = authDao.me();
     store.setSession(tokens, user);
+
+    try {
+      userService.setRandomAvatar();
+    } catch (RuntimeException ignored) {
+    }
   }
 
   public void logout() {
