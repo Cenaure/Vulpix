@@ -34,7 +34,8 @@
     <Label text="%add.collections" styleClass="muted"/>
     <ListView fx:id="collectionsList" prefHeight="110"/>
 
-    <CheckBox fx:id="privateCheck" text="%add.private"/>
+    <!-- shown only when editing, see AddApplicationController.edit -->
+    <CheckBox fx:id="privateCheck" text="%add.private" visible="false" managed="false"/>
 
     <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
 

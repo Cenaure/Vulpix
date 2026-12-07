@@ -20,13 +20,17 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.application.ApplicationDto;
+import sk.upjs.ics.dto.application.CreateApplicationDto;
+import sk.upjs.ics.dto.application.UpdateApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
+import sk.upjs.ics.dto.collection.CollectionDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.launcher.ApplicationLauncher;
-import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.library.service.ApplicationService;
 import sk.upjs.ics.util.Os;
 import sk.upjs.ics.util.http.ApiErrorMessages;
 
@@ -37,12 +41,10 @@ public class AddApplicationController {
   @Setter private Runnable onSaved;
   private final CollectionDao collectionDao;
   private final SessionStore sessionStore;
-  private final ApplicationDao applicationDao;
+  private final ApplicationService applicationService;
   private final ApplicationSpecificationsDao specificationDao;
 
   @FXML private Button editButton;
-
-  private ApplicationEntity editingApplication;
 
   @FXML private ResourceBundle resources;
   @FXML private TextField nameField;
@@ -51,13 +53,13 @@ public class AddApplicationController {
   @FXML private TextField protonVersionField;
   @FXML private TextField winePrefixField;
   @FXML private TextField launchOptionsField;
-  @FXML private ListView<CollectionEntity> collectionsList;
+  @FXML private ListView<CollectionDto> collectionsList;
   @FXML private CheckBox privateCheck;
   @FXML private Label errorLabel;
   @FXML private Label titleLabel;
   @FXML private Button saveButton;
 
-  private ApplicationEntity editing;
+  private ApplicationDto editing;
 
   @FXML
   private void initialize() {
@@ -81,7 +83,7 @@ public class AddApplicationController {
         lv ->
             new ListCell<>() {
               @Override
-              protected void updateItem(CollectionEntity item, boolean empty) {
+              protected void updateItem(CollectionDto item, boolean empty) {
                 super.updateItem(item, empty);
                 setText(empty || item == null ? null : item.name());
               }
@@ -150,48 +152,29 @@ public class AddApplicationController {
   }
 
   private void saveApplication(String name, String path) {
-    UserProfileDto profile = sessionStore.requireUserProfile();
-
-    ApplicationEntity toSave =
-        editing == null
-            ? new ApplicationEntity(
-                null,
-                profile.id(),
-                name,
-                0,
-                null,
-                null,
-                null,
-                null,
-                privateCheck.isSelected(),
-                null)
-            : new ApplicationEntity(
-                editing.id(),
-                editing.userId(),
-                name,
-                editing.playedSeconds(),
-                editing.backgroundImg(),
-                editing.logoImg(),
-                editing.iconImg(),
-                editing.coverImg(),
-                privateCheck.isSelected(),
-                editing.addedAt());
-
-    ApplicationEntity saved = applicationDao.save(toSave); // POST when new, PUT when editing
-
     boolean proton = needsProton(path);
+    String protonVersion = proton ? emptyToNull(protonVersionField.getText()) : null;
+    String launchOptions = emptyToNull(launchOptionsField.getText());
+
+    ApplicationDto saved =
+        editing == null
+            ? applicationService.create(new CreateApplicationDto(name, protonVersion, launchOptions))
+            : applicationService.update(
+                editing.id(),
+                new UpdateApplicationDto(
+                    name, protonVersion, launchOptions, privateCheck.isSelected()));
 
     specificationDao.save(
         new ApplicationSpecificationsEntity(
             saved.id(),
             path,
-            proton ? emptyToNull(protonVersionField.getText()) : null,
+            protonVersion,
             proton ? emptyToNull(winePrefixField.getText()) : null,
-            emptyToNull(launchOptionsField.getText())));
+            launchOptions));
 
     // add to newly selected collections, remove from deselected ones
-    List<CollectionEntity> selected = collectionsList.getSelectionModel().getSelectedItems();
-    for (CollectionEntity c : collectionsList.getItems()) {
+    List<CollectionDto> selected = collectionsList.getSelectionModel().getSelectedItems();
+    for (CollectionDto c : collectionsList.getItems()) {
       boolean wasIn = editing != null && isInCollection(c, saved.id());
       boolean isIn = selected.contains(c);
       if (isIn && !wasIn) collectionDao.addApplication(c.id(), saved.id());
@@ -236,13 +219,17 @@ public class AddApplicationController {
     ((Stage) nameField.getScene().getWindow()).close();
   }
 
-  public void edit(ApplicationEntity app) {
+  public void edit(ApplicationDto app) {
     editing = app;
     titleLabel.setText(resources.getString("add.editTitle"));
     saveButton.setText(resources.getString("add.saveChanges"));
 
     nameField.setText(app.name());
-    privateCheck.setSelected(app.isPrivate());
+
+    // only when editing, a new application gets the server default
+    privateCheck.setVisible(true);
+    privateCheck.setManaged(true);
+    privateCheck.setSelected(Boolean.TRUE.equals(app.isPrivate()));
 
     specificationDao
         .getByApplicationId(app.id())
@@ -254,12 +241,12 @@ public class AddApplicationController {
               launchOptionsField.setText(Objects.requireNonNullElse(s.launchOptions(), ""));
             });
 
-    for (CollectionEntity c : collectionsList.getItems()) {
+    for (CollectionDto c : collectionsList.getItems()) {
       if (isInCollection(c, app.id())) collectionsList.getSelectionModel().select(c);
     }
   }
 
-  private boolean isInCollection(CollectionEntity collection, UUID applicationId) {
+  private boolean isInCollection(CollectionDto collection, UUID applicationId) {
     return collectionDao.getApplications(collection.id()).stream()
         .anyMatch(a -> a.id().equals(applicationId));
   }

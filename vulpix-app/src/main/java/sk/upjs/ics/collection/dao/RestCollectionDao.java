@@ -7,6 +7,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.collection.*;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
@@ -21,17 +22,17 @@ public class RestCollectionDao implements CollectionDao {
   private final Http http;
 
   @Override
-  public List<CollectionEntity> getAllByUser(UUID userId) {
+  public List<CollectionDto> getAllByUser(UUID userId) {
     CollectionDto[] collections = http.get("/collections", CollectionDto[].class);
-    return Arrays.stream(collections).map(RestCollectionDao::toEntity).toList();
+    return Arrays.stream(collections).toList();
   }
 
   @Override
-  public Optional<CollectionEntity> getById(UUID id) {
+  public Optional<CollectionDto> getById(UUID id) {
     try {
       CollectionWithApplicationsDto dto =
           http.get("/collections/" + id, CollectionWithApplicationsDto.class);
-      return Optional.of(new CollectionEntity(dto.id(), dto.userId(), dto.name()));
+      return Optional.of(new CollectionDto(dto.id(), dto.userId(), dto.name()));
     } catch (ApiException e) {
       if (e.getStatus() == 404) return Optional.empty();
       throw e;
@@ -39,14 +40,14 @@ public class RestCollectionDao implements CollectionDao {
   }
 
   @Override
-  public CollectionEntity save(CollectionEntity collection) {
+  public CollectionDto save(CollectionDto collection) {
     if (collection.id() != null) {
       throw new UnsupportedOperationException("renaming collections is not supported yet");
     }
     CollectionDto created =
         http.post("/collections", new CreateCollectionDto(collection.name()), CollectionDto.class);
 
-    return toEntity(created);
+    return created;
   }
 
   @Override
@@ -55,10 +56,10 @@ public class RestCollectionDao implements CollectionDao {
   }
 
   @Override
-  public List<ApplicationEntity> getApplications(UUID collectionId) {
+  public List<ApplicationDto> getApplications(UUID collectionId) {
     CollectionWithApplicationsDto dto =
         http.get("/collections/" + collectionId, CollectionWithApplicationsDto.class);
-    return dto.applications().stream().map(app -> DtoToEntity.toEntity(app, dto.userId())).toList();
+    return dto.applications();
   }
 
   @Override
@@ -75,9 +76,5 @@ public class RestCollectionDao implements CollectionDao {
         "/collections/" + collectionId + "/applications",
         new RemoveFromCollectionDto(List.of(applicationId)),
         CollectionWithApplicationsDto.class);
-  }
-
-  private static CollectionEntity toEntity(CollectionDto dto) {
-    return new CollectionEntity(dto.id(), dto.userId(), dto.name());
   }
 }

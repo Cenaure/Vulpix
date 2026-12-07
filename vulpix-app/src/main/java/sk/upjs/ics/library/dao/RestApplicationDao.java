@@ -1,60 +1,38 @@
 package sk.upjs.ics.library.dao;
 
-import static sk.upjs.ics.util.DtoToEntity.toEntity;
-
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.application.CreateApplicationDto;
 import sk.upjs.ics.dto.application.UpdateApplicationDto;
-import sk.upjs.ics.entities.ApplicationEntity;
-import sk.upjs.ics.util.http.ApiException;
 import sk.upjs.ics.util.http.Http;
 
 @Component
-@Profile("!demo")
 @RequiredArgsConstructor
 public class RestApplicationDao implements ApplicationDao {
   private final Http http;
-  private final SessionStore sessionStore;
 
   @Override
-  public List<ApplicationEntity> getAllByUser(UUID userId) {
-    String path = isMe(userId) ? "/applications" : "/applications/users/" + userId;
-    ApplicationDto[] apps = http.get(path, ApplicationDto[].class);
-    return Arrays.stream(apps).map(dto -> toEntity(dto, userId)).toList();
+  public ApplicationDto create(CreateApplicationDto dto) {
+    return http.post("/applications", dto, ApplicationDto.class);
   }
 
   @Override
-  public Optional<ApplicationEntity> getById(UUID id) {
-    try {
-      return Optional.of(toEntity(http.get("/applications/" + id, ApplicationDto.class), myId()));
-    } catch (ApiException e) {
-      if (e.getStatus() == 404) return Optional.empty();
-      throw e;
-    }
+  public List<ApplicationDto> get() {
+    return Arrays.asList(http.get("/applications", ApplicationDto[].class));
   }
 
   @Override
-  public ApplicationEntity save(ApplicationEntity application) {
-    ApplicationDto saved;
-    if (application.id() == null) {
-      saved =
-          http.post(
-              "/applications",
-              new CreateApplicationDto(application.name(), null, null),
-              ApplicationDto.class);
-      if (application.isPrivate()) saved = update(saved.id(), application);
-    } else {
-      saved = update(application.id(), application);
-    }
-    return toEntity(saved, myId());
+  public ApplicationDto getById(UUID id) {
+    return http.get("/applications/" + id, ApplicationDto.class);
+  }
+
+  @Override
+  public ApplicationDto update(UUID id, UpdateApplicationDto dto) {
+    return http.put("/applications/" + id, dto, ApplicationDto.class);
   }
 
   @Override
@@ -62,18 +40,15 @@ public class RestApplicationDao implements ApplicationDao {
     http.delete("/applications/" + id);
   }
 
-  private ApplicationDto update(UUID id, ApplicationEntity app) {
-    return http.put(
-        "/applications/" + id,
-        new UpdateApplicationDto(app.name(), null, null, app.isPrivate()),
-        ApplicationDto.class);
+  @Override
+  public ApplicationDto autoselectImages(UUID id, Long steamGridDbGameId) {
+    String path = "/applications/" + id + "/images/autoselect";
+    if (steamGridDbGameId != null) path += "?steamGridDbGameId=" + steamGridDbGameId;
+    return http.post(path, ApplicationDto.class);
   }
 
-  private boolean isMe(UUID userId) {
-    return userId.equals(myId());
-  }
-
-  private UUID myId() {
-    return sessionStore.requireUserProfile().id();
+  @Override
+  public List<ApplicationDto> getByUser(UUID ownerId) {
+    return Arrays.asList(http.get("/applications/users/" + ownerId, ApplicationDto[].class));
   }
 }

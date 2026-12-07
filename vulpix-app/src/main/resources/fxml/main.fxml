@@ -22,7 +22,6 @@
 
     <left>
         <VBox prefWidth="220" spacing="8" styleClass="sidebar">
-            <Label styleClass="title" text="%app.name" />
             <Button fx:id="allGamesButton" maxWidth="Infinity" onAction="#onShowAll" text="%main.allGames" />
             <TextField fx:id="searchField" promptText="%main.search" />
             <HBox alignment="CENTER_LEFT" spacing="8">
@@ -41,11 +40,13 @@
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+            <Label styleClass="title" text="%app.name" />
+
             <Region HBox.hgrow="ALWAYS" />
             <Button onAction="#onShowSettings" styleClass="secondary, ph-icon" text="&#xE272;" />
 
-            <!-- Profile dropdown: avatar image, or the first letter when there is none -->
-            <MenuButton fx:id="profileMenu" styleClass="user-chip">
+            <!-- Profile dropdown -->
+            <MenuButton styleClass="user-chip">
                 <graphic>
                     <HBox alignment="CENTER_LEFT" spacing="8">
                         <StackPane maxHeight="32" maxWidth="32" minHeight="32" minWidth="32" styleClass="avatar-small">

@@ -1,20 +1,20 @@
-.field {
+.text-field {
     -fx-background-color: -surface;
     -fx-background-insets: 0;
     -fx-background-radius: 4;
     -fx-border-color: -border;
     -fx-border-radius: 4;
-    -fx-padding: 12 14;
+    -fx-padding: 10 12;
     -fx-text-fill: -fg;
     -fx-prompt-text-fill: -fg-muted;
     -fx-highlight-fill: -accent;
     -fx-highlight-text-fill: white;
 }
 
-.field:hover {
+.text-field:hover {
     -fx-border-color: derive(-border, 30%);
 }
 
-.field:focused {
+.text-field:focused {
     -fx-border-color: -accent;
 }

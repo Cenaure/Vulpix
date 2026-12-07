@@ -20,6 +20,7 @@ public record Application(
   public ApplicationDto toApplicationDto() {
     return new ApplicationDto(
         this.id(),
+        this.userId(),
         this.name(),
         this.playedSeconds(),
         this.backgroundImg(),

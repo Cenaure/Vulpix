@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public record ApplicationDto(
     UUID id,
-    //    UUID user_id,
+    UUID userId,
     String name,
     Long playedSeconds,
     UUID backgroundImage,

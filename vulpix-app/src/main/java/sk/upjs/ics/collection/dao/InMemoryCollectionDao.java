@@ -12,41 +12,43 @@ import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import sk.upjs.ics.dto.application.ApplicationDto;
+import sk.upjs.ics.dto.collection.CollectionDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.CollectionEntity;
-import sk.upjs.ics.library.dao.ApplicationDao;
+import sk.upjs.ics.library.service.ApplicationService;
 
 @Component
 @Profile("demo")
 public class InMemoryCollectionDao implements CollectionDao {
-  private final ApplicationDao applicationDao;
+  private final ApplicationService applicationService;
 
-  private final Map<UUID, CollectionEntity> collections = new LinkedHashMap<>();
+  private final Map<UUID, CollectionDto> collections = new LinkedHashMap<>();
   private final Map<UUID, Set<UUID>> links = new HashMap<>();
   private final Set<UUID> seededUsers = new HashSet<>();
 
-  public InMemoryCollectionDao(ApplicationDao applicationDao) {
-    this.applicationDao = applicationDao;
+  public InMemoryCollectionDao(ApplicationService applicationService) {
+    this.applicationService = applicationService;
   }
 
   @Override
-  public synchronized List<CollectionEntity> getAllByUser(UUID userId) {
+  public synchronized List<CollectionDto> getAllByUser(UUID userId) {
     seedIfNeeded(userId);
     return collections.values().stream()
         .filter(c -> c.userId().equals(userId))
-        .sorted(Comparator.comparing(CollectionEntity::name, String.CASE_INSENSITIVE_ORDER))
+        .sorted(Comparator.comparing(CollectionDto::name, String.CASE_INSENSITIVE_ORDER))
         .toList();
   }
 
   @Override
-  public synchronized Optional<CollectionEntity> getById(UUID id) {
+  public synchronized Optional<CollectionDto> getById(UUID id) {
     return Optional.ofNullable(collections.get(id));
   }
 
   @Override
-  public synchronized CollectionEntity save(CollectionEntity collection) {
+  public synchronized CollectionDto save(CollectionDto collection) {
     UUID id = collection.id() != null ? collection.id() : UUID.randomUUID();
-    CollectionEntity saved = new CollectionEntity(id, collection.userId(), collection.name());
+    CollectionDto saved = new CollectionDto(id, collection.userId(), collection.name());
     collections.put(id, saved);
     links.putIfAbsent(id, new LinkedHashSet<>());
     return saved;
@@ -59,11 +61,11 @@ public class InMemoryCollectionDao implements CollectionDao {
   }
 
   @Override
-  public synchronized List<ApplicationEntity> getApplications(UUID collectionId) {
+  public synchronized List<ApplicationDto> getApplications(UUID collectionId) {
     return links.getOrDefault(collectionId, Set.of()).stream()
-        .map(applicationDao::getById)
+        .map(applicationService::getById)
         .flatMap(Optional::stream)
-        .sorted(Comparator.comparing(ApplicationEntity::name, String.CASE_INSENSITIVE_ORDER))
+        .sorted(Comparator.comparing(ApplicationDto::name, String.CASE_INSENSITIVE_ORDER))
         .toList();
   }
 
@@ -86,10 +88,10 @@ public class InMemoryCollectionDao implements CollectionDao {
     if (!seededUsers.add(userId)) {
       return;
     }
-    List<ApplicationEntity> apps = applicationDao.getAllByUser(userId);
+    List<ApplicationDto> apps = applicationService.getAllByUser(userId);
 
-    CollectionEntity favorites = save(new CollectionEntity(null, userId, "Favorites"));
-    CollectionEntity backlog = save(new CollectionEntity(null, userId, "Backlog"));
+    CollectionDto favorites = save(new CollectionDto(null, userId, "Favorites"));
+    CollectionDto backlog = save(new CollectionDto(null, userId, "Backlog"));
 
     for (String name : List.of("Hollow Knight", "Celeste", "Stardew Valley")) {
       addByName(apps, favorites, name);
@@ -99,7 +101,7 @@ public class InMemoryCollectionDao implements CollectionDao {
     }
   }
 
-  private void addByName(List<ApplicationEntity> apps, CollectionEntity collection, String name) {
+  private void addByName(List<ApplicationDto> apps, CollectionDto collection, String name) {
     apps.stream()
         .filter(a -> a.name().equals(name))
         .findFirst()

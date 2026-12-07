@@ -1,6 +1,7 @@
 package sk.upjs.ics.library.ui;
 
 import java.nio.file.Path;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.*;
@@ -9,6 +10,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -19,19 +21,22 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.AuthService;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
+import sk.upjs.ics.dto.collection.CollectionDto;
 import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.launcher.runners.RunnerSpecifications;
-import sk.upjs.ics.library.dao.ApplicationDao;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
+import sk.upjs.ics.library.service.ApplicationService;
 import sk.upjs.ics.play.dao.PlaySessionDao;
 import sk.upjs.ics.util.Router;
 import sk.upjs.ics.util.http.ApiErrorMessages;
@@ -46,14 +51,14 @@ public class LibraryController {
   private final SessionStore sessionStore;
   private final Router router;
   private final CollectionDao collectionDao;
-  private final ApplicationDao applicationDao;
+  private final ApplicationService applicationService;
   private final AuthService authService;
   private final ApplicationSpecificationsDao specificationsDao;
   private final PlaySessionDao playSessionDao;
   private final ApplicationLauncher appLauncher = new ApplicationLauncher();
 
   @FXML private ResourceBundle resources;
-  @FXML private ListView<CollectionEntity> collectionsList;
+  @FXML private ListView<CollectionDto> collectionsList;
   @FXML private TextField searchField;
   @FXML private FlowPane gamesPane;
   @FXML private Label emptyLabel;
@@ -69,9 +74,9 @@ public class LibraryController {
   @FXML private ImageView avatarImage;
   @FXML private Label userLabel;
 
-  private CollectionEntity selectedCollection;
-  private List<ApplicationEntity> currentApps = new ArrayList<>();
-  private ApplicationEntity selectedApp;
+  private CollectionDto selectedCollection;
+  private List<ApplicationDto> currentApps = new ArrayList<>();
+  private ApplicationDto selectedApp;
 
   @FXML
   private void initialize() {
@@ -110,7 +115,7 @@ public class LibraryController {
 
   private void loadApplications(UUID userId) {
     if (selectedCollection == null) {
-      currentApps = applicationDao.getAllByUser(userId);
+      currentApps = applicationService.getAllByUser(userId);
     } else {
       currentApps = collectionDao.getApplications(selectedCollection.id());
     }
@@ -123,7 +128,7 @@ public class LibraryController {
     gamesPane.getChildren().clear();
     boolean selectedVisible = false;
 
-    for (ApplicationEntity app : currentApps) {
+    for (ApplicationDto app : currentApps) {
       if (!app.name().toLowerCase().contains(query)) {
         continue;
       }
@@ -146,17 +151,11 @@ public class LibraryController {
     emptyLabel.setVisible(gamesPane.getChildren().isEmpty());
   }
 
-  private Node createCard(ApplicationEntity app) {
+  private Node createCard(ApplicationDto app) {
     String initial = app.name().isBlank() ? "?" : app.name().substring(0, 1).toUpperCase();
 
     Label letter = new Label(initial);
     letter.getStyleClass().add("cover-letter");
-
-    // TODO: check whether there is an actual cover or  placeholder is needed
-    StackPane cover = new StackPane(letter);
-    cover.getStyleClass().add("cover-placeholder");
-    cover.setPrefSize(150, 200);
-    cover.setMinSize(150, 200);
 
     Label name = new Label(app.name());
     name.setWrapText(true);
@@ -165,22 +164,45 @@ public class LibraryController {
     Label played = new Label(formatPlayed(app.playedSeconds()));
     played.getStyleClass().add("muted");
 
-    VBox card = new VBox(8, cover, name, played);
-    card.getStyleClass().add("game-card");
-    card.setPrefWidth(174);
+    VBox hoverData = new VBox(name, played);
+    hoverData.alignmentProperty().setValue(Pos.BOTTOM_LEFT);
+    hoverData.getStyleClass().add("card-hover-data");
+    hoverData.visibleProperty().setValue(false);
 
-    card.setOnMouseClicked(
+    ImageView coverImage = new ImageView();
+    if (app.coverImg() != null ) {
+      coverImage.setImage(new Image(Http.BASE_URL + "/media/" + app.coverImg(), true));
+    }
+
+    // TODO: check whether there is an actual cover or  placeholder is needed
+    StackPane cover = new StackPane(letter, coverImage, hoverData);
+    cover.getStyleClass().add("cover-placeholder");
+    cover.getStyleClass().add("game-card");
+    cover.setPrefSize(150, 200);
+    cover.setMinSize(150, 200);
+
+    cover.setOnMouseClicked(
         e -> {
           selectedApp = app;
           gamesPane.getChildren().forEach(node -> node.getStyleClass().remove("selected"));
-          card.getStyleClass().add("selected");
+          cover.getStyleClass().add("selected");
           showDetail(app);
         });
 
-    return card;
+    cover.setOnMouseEntered(
+        e -> {
+         hoverData.visibleProperty().setValue(true);
+        });
+
+    cover.setOnMouseExited(
+        e -> {
+          hoverData.visibleProperty().setValue(false);
+        });
+
+    return cover;
   }
 
-  private void showDetail(ApplicationEntity app) {
+  private void showDetail(ApplicationDto app) {
     boolean visible = app != null;
     detailPane.setVisible(visible);
     detailPane.setManaged(visible);
@@ -192,6 +214,7 @@ public class LibraryController {
     String addedDate =
         DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
             .withLocale(resources.getLocale())
+            .withZone(ZoneId.systemDefault())
             .format(app.addedAt());
 
     detailAdded.setText(resources.getString("main.added") + " " + addedDate);
@@ -213,9 +236,6 @@ public class LibraryController {
 
   @FXML
   private void onAddGame() {
-    // TODO
-    // I call `requireUserProfile` to get a profile in each method
-    // but maybe it better to use subscription ???
     UserProfileDto profile = sessionStore.requireUserProfile();
     router.openAddApplication(() -> loadApplications(profile.id()));
   }
@@ -238,7 +258,7 @@ public class LibraryController {
 
   @FXML
   private void onPlay() {
-    ApplicationEntity app = selectedApp;
+    ApplicationDto app = selectedApp;
     if (app == null) return;
 
     Optional<ApplicationSpecificationsEntity> specifications =
@@ -249,6 +269,34 @@ public class LibraryController {
       return;
     }
 
+    Task<Void> task = getTask(specifications, app);
+    playButton.setDisable(true);
+    task.messageProperty().addListener((obs, o, msg) -> playButton.setText(msg));
+    task.setOnSucceeded(
+        e -> {
+          resetPlayButton();
+          loadApplications(app.userId());
+        });
+
+    task.setOnFailed(
+        e -> {
+          resetPlayButton();
+          loadApplications(app.userId());
+          Throwable error = task.getException();
+          String msg =
+              error instanceof ApiException
+                  ? ApiErrorMessages.message(error, resources)
+                  : resources.getString("error.launchFailed");
+
+          new Alert(Alert.AlertType.ERROR, msg).showAndWait();
+        });
+    Thread t = new Thread(task, "game");
+    t.setDaemon(true);
+    t.start();
+  }
+
+  @NonNull
+  private Task<Void> getTask(Optional<ApplicationSpecificationsEntity> specifications, ApplicationDto app) {
     ApplicationSpecificationsEntity s = specifications.get();
 
     Task<Void> task =
@@ -286,29 +334,7 @@ public class LibraryController {
             return null;
           }
         };
-    playButton.setDisable(true);
-    task.messageProperty().addListener((obs, o, msg) -> playButton.setText(msg));
-    task.setOnSucceeded(
-        e -> {
-          resetPlayButton();
-          loadApplications(app.userId());
-        });
-
-    task.setOnFailed(
-        e -> {
-          resetPlayButton();
-          loadApplications(app.userId());
-          Throwable error = task.getException();
-          String msg =
-              error instanceof ApiException
-                  ? ApiErrorMessages.message(error, resources)
-                  : resources.getString("error.launchFailed");
-
-          new Alert(Alert.AlertType.ERROR, msg).showAndWait();
-        });
-    Thread t = new Thread(task, "game");
-    t.setDaemon(true);
-    t.start();
+    return task;
   }
 
   private void startSession(UUID appID) {
@@ -335,14 +361,14 @@ public class LibraryController {
 
   @FXML
   private void onEditGame() {
-    ApplicationEntity app = selectedApp;
+    ApplicationDto app = selectedApp;
     if (app == null) return;
     router.openEditApplication(app, () -> loadApplications(app.userId()));
   }
 
   @FXML
   private void onDeleteGame() {
-    ApplicationEntity app = selectedApp;
+    ApplicationDto app = selectedApp;
     if (app == null) return;
     Alert confirm =
         new Alert(
@@ -355,7 +381,7 @@ public class LibraryController {
     if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
 
     try {
-      applicationDao.delete(app.id());
+      applicationService.delete(app.id());
     } catch (RuntimeException e) {
       showError(e);
       return;
@@ -381,8 +407,8 @@ public class LibraryController {
             name -> {
               try {
                 UserProfileDto profile = sessionStore.requireUserProfile();
-                CollectionEntity created =
-                    collectionDao.save(new CollectionEntity(null, profile.id(), name));
+                CollectionDto created =
+                    collectionDao.save(new CollectionDto(null, profile.id(), name));
                 reloadCollections();
                 collectionsList.getSelectionModel().select(created);
               } catch (RuntimeException e) {
@@ -394,10 +420,10 @@ public class LibraryController {
   private void setUpCollectionsList() {
     collectionsList.setCellFactory(
         lv -> {
-          ListCell<CollectionEntity> cell =
+          ListCell<CollectionDto> cell =
               new ListCell<>() {
                 @Override
-                protected void updateItem(CollectionEntity item, boolean empty) {
+                protected void updateItem(CollectionDto item, boolean empty) {
                   super.updateItem(item, empty);
                   setText(empty || item == null ? null : item.name());
                 }
@@ -412,12 +438,12 @@ public class LibraryController {
         });
     collectionsList.setOnKeyPressed(
         e -> {
-          CollectionEntity selected = collectionsList.getSelectionModel().getSelectedItem();
+          CollectionDto selected = collectionsList.getSelectionModel().getSelectedItem();
           if (e.getCode() == KeyCode.DELETE && selected != null) deleteCollection(selected);
         });
   }
 
-  private void deleteCollection(CollectionEntity collection) {
+  private void deleteCollection(CollectionDto collection) {
     Alert confirm =
         new Alert(
             Alert.AlertType.CONFIRMATION,

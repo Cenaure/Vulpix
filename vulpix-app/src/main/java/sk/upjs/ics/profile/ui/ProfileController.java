@@ -17,9 +17,10 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.entities.ApplicationEntity;
-import sk.upjs.ics.library.dao.ApplicationDao;
+import sk.upjs.ics.library.service.ApplicationService;
 import sk.upjs.ics.util.Router;
 
 @Component
@@ -28,7 +29,7 @@ import sk.upjs.ics.util.Router;
 public class ProfileController {
 
   private final SessionStore sessionStore;
-  private final ApplicationDao applicationDao;
+  private final ApplicationService applicationService;
   private final CollectionDao collectionDao;
   private final Router router;
 
@@ -41,7 +42,7 @@ public class ProfileController {
   @FXML private Label gamesCountLabel;
   @FXML private Label playtimeLabel;
   @FXML private Label collectionsCountLabel;
-  @FXML private ListView<ApplicationEntity> topGamesList;
+  @FXML private ListView<ApplicationDto> topGamesList;
 
   @FXML
   private void initialize() {
@@ -50,7 +51,7 @@ public class ProfileController {
     /// TODO: avatars
     showProfileInfo(profile);
 
-    List<ApplicationEntity> apps = applicationDao.getAllByUser(profile.id());
+    List<ApplicationDto> apps = applicationService.getAllByUser(profile.id());
     showStatistics(profile, apps);
     showTopGames(apps);
   }
@@ -76,8 +77,8 @@ public class ProfileController {
         profile.lastLoginAt() == null ? never : fmt.format(profile.lastLoginAt()));
   }
 
-  public void showStatistics(UserProfileDto profile, List<ApplicationEntity> apps) {
-    long totalSeconds = apps.stream().mapToLong(ApplicationEntity::playedSeconds).sum();
+  public void showStatistics(UserProfileDto profile, List<ApplicationDto> apps) {
+    long totalSeconds = apps.stream().mapToLong(ApplicationDto::playedSeconds).sum();
 
     gamesCountLabel.setText(String.valueOf(apps.size()));
     playtimeLabel.setText(formatSeconds(resources.getString("time.hm"), totalSeconds));
@@ -87,13 +88,13 @@ public class ProfileController {
     collectionsCountLabel.setText(String.valueOf(collectionsCount));
   }
 
-  public void showTopGames(List<ApplicationEntity> apps) {
+  public void showTopGames(List<ApplicationDto> apps) {
     topGamesList.setPlaceholder(new Label(resources.getString("profile.noGames")));
     topGamesList.setCellFactory(
         lv ->
             new ListCell<>() {
               @Override
-              protected void updateItem(ApplicationEntity app, boolean empty) {
+              protected void updateItem(ApplicationDto app, boolean empty) {
                 super.updateItem(app, empty);
                 setText(
                     empty || app == null
@@ -108,7 +109,7 @@ public class ProfileController {
         .setAll(
             apps.stream()
                 .filter(a -> a.playedSeconds() > 0)
-                .sorted(Comparator.comparingLong(ApplicationEntity::playedSeconds).reversed())
+                .sorted(Comparator.comparingLong(ApplicationDto::playedSeconds).reversed())
                 .limit(5)
                 .toList());
   }
