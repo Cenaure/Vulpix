@@ -5,6 +5,7 @@ import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
+import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.library.ui.AddApplicationController;
 import sk.upjs.ics.util.fxml.FxmlLoader;
 import sk.upjs.ics.util.fxml.Scene;
@@ -51,5 +52,13 @@ public class Router {
     dialog.initModality(Modality.WINDOW_MODAL);
     dialog.setTitle(FxmlLoader.bundle().getString(titleKey));
     return dialog;
+  }
+
+  public void openEditApplication(ApplicationEntity app, Runnable onSaved) {
+    AddApplicationController c = openProtected(Scene.ADD_APPLICATION, openDialog("add.editTitle"));
+    if (c != null) {
+      c.setOnSaved(onSaved);
+      c.edit(app);
+    }
   }
 }

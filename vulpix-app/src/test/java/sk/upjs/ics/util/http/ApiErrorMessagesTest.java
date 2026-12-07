@@ -37,7 +37,7 @@ class ApiErrorMessagesTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"en", "sk", "ru", "ukr"})
+  @ValueSource(strings = {"en", "sk", "ru", "uk"})
   void everyErrorHasTranslation(String lang) throws IOException {
     ResourceBundle bundle = load(lang);
 

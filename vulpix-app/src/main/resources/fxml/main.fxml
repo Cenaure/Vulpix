@@ -9,7 +9,14 @@
         <VBox styleClass="sidebar" prefWidth="220" spacing="8">
             <Label text="%app.name" styleClass="title"/>
             <Button fx:id="allGamesButton" text="%main.allGames" maxWidth="Infinity" onAction="#onShowAll"/>
-            <Label text="%main.collections" styleClass="muted"/>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label text="%main.collections" styleClass="muted" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Button text="+" styleClass="secondary" onAction="#onNewCollection">
+                    <tooltip>
+                        <Tooltip text="%main.newCollection"/>
+                    </tooltip>
+                </Button>
+            </HBox>
             <ListView fx:id="collectionsList" VBox.vgrow="ALWAYS"/>
             <Separator/>
             <Button text="%main.logout" styleClass="secondary" maxWidth="Infinity" onAction="#onLogout"/>
@@ -56,6 +63,8 @@
             <Label fx:id="detailPlayed" styleClass="muted"/>
             <Label fx:id="detailAdded" styleClass="muted"/>
             <Button fx:id="playButton" text="%main.play" maxWidth="Infinity" onAction="#onPlay"/>
+            <Button text="%main.edit" styleClass="secondary" maxWidth="Infinity" onAction="#onEditGame"/>
+            <Button fx:id="deleteButton" text="%main.delete" styleClass="danger" maxWidth="Infinity" onAction="#onDeleteGame"/>
         </VBox>
     </right>
 </BorderPane>

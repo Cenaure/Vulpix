@@ -54,6 +54,25 @@ public class Http {
     send(() -> request(path).POST(HttpRequest.BodyPublishers.noBody()), Void.class);
   }
 
+  /** POST without a request body, with a response body. */
+  public <T> T post(String path, Class<T> responseType) {
+    return send(() -> request(path).POST(HttpRequest.BodyPublishers.noBody()), responseType);
+  }
+
+  public <T> T put(String path, Object body, Class<T> responseType) {
+    return send(() -> request(path).PUT(json(body)), responseType);
+  }
+
+  /** DELETE without a response body (204 No Content). */
+  public void delete(String path) {
+    send(() -> request(path).DELETE(), Void.class);
+  }
+
+  /** DELETE with a request body and a response body. */
+  public <T> T delete(String path, Object body, Class<T> responseType) {
+    return send(() -> request(path).method("DELETE", json(body)), responseType);
+  }
+
   // endregion: # Public API
 
   // region: # Internals
@@ -78,11 +97,11 @@ public class Http {
 
   private <T> T send(Supplier<HttpRequest.Builder> builder, Class<T> responseType) {
     HttpResponse<String> response = execute(builder.get());
+    if (response.statusCode() == 401 && tryRefresh()) {
+      response = execute(builder.get());
+    }
 
     int status = response.statusCode();
-    if (status == 401 && tryRefresh()) {
-      execute(builder.get());
-    }
 
     if (status < 200 || status >= 300) {
       throw new ApiException(status, parseErrorCode(status, response.body()));

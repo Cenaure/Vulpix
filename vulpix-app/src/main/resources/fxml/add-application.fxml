@@ -6,7 +6,7 @@
       fx:controller="sk.upjs.ics.library.ui.AddApplicationController"
       styleClass="dialog-root" spacing="10" prefWidth="500">
 
-    <Label text="%add.title" styleClass="title"/>
+    <Label fx:id="titleLabel" text="%add.title" styleClass="title"/>
 
     <Label text="%add.name" styleClass="muted"/>
     <TextField fx:id="nameField" promptText="%add.name.prompt"/>
@@ -39,7 +39,19 @@
     <Label fx:id="errorLabel" styleClass="error" wrapText="true" visible="false" managed="false"/>
 
     <HBox spacing="8" alignment="CENTER_RIGHT">
-        <Button text="%add.cancel" styleClass="secondary" onAction="#onCancel"/>
-        <Button text="%add.save" defaultButton="true" onAction="#onSave"/>
+        <Button text="%add.cancel"
+                styleClass="secondary"
+                onAction="#onCancel"/>
+
+        <Button fx:id="saveButton"
+                text="%add.save"
+                defaultButton="true"
+                onAction="#onSave"/>
+
+        <Button fx:id="editButton"
+                text="%add.save"
+                visible="false"
+                managed="false"
+                onAction="#onSave"/>
     </HBox>
 </VBox>
