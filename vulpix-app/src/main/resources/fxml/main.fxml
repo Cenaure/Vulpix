@@ -1,71 +1,93 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
 
-<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
-            fx:controller="sk.upjs.ics.library.ui.LibraryController" prefWidth="1100" prefHeight="700">
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="700" prefWidth="1100" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.library.ui.LibraryController">
 
     <left>
-        <VBox styleClass="sidebar" prefWidth="220" spacing="8">
-            <Label text="%app.name" styleClass="title"/>
-            <Button fx:id="allGamesButton" text="%main.allGames" maxWidth="Infinity" onAction="#onShowAll"/>
+        <VBox prefWidth="220" spacing="8" styleClass="sidebar">
+            <Label styleClass="title" text="%app.name" />
+            <Button fx:id="allGamesButton" maxWidth="Infinity" onAction="#onShowAll" text="%main.allGames" />
+            <TextField fx:id="searchField" promptText="%main.search" />
             <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="%main.collections" styleClass="muted" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                <Button text="+" styleClass="secondary" onAction="#onNewCollection">
+                <Label maxWidth="Infinity" styleClass="muted" text="%main.collections" HBox.hgrow="ALWAYS" />
+                <Button onAction="#onNewCollection" styleClass="secondary" text="+">
                     <tooltip>
-                        <Tooltip text="%main.newCollection"/>
+                        <Tooltip text="%main.newCollection" />
                     </tooltip>
                 </Button>
             </HBox>
-            <ListView fx:id="collectionsList" VBox.vgrow="ALWAYS"/>
-            <Separator/>
-            <Button text="%main.logout" styleClass="secondary" maxWidth="Infinity" onAction="#onLogout"/>
+            <ListView fx:id="collectionsList" VBox.vgrow="ALWAYS" />
+
+            <Button onAction="#onAddGame" styleClass="secondary" prefHeight="26.0" prefWidth="242.0" text="%main.addGame" />
         </VBox>
     </left>
 
     <top>
-        <HBox styleClass="toolbar" spacing="12" alignment="CENTER_LEFT">
-            <TextField fx:id="searchField" promptText="%main.search" HBox.hgrow="ALWAYS"/>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#onShowSettings" styleClass="secondary, ph-icon" text="&#xE272;" />
 
-            <Button text="%main.addGame" onAction="#onAddGame"/>
-            <Button text="%main.settings" styleClass="secondary" onAction="#onShowSettings"/>
-            <Button styleClass="user-chip" onAction="#onShowProfile">
+            <!-- Profile dropdown: avatar image, or the first letter when there is none -->
+            <MenuButton fx:id="profileMenu" styleClass="user-chip">
                 <graphic>
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <!--- TODO: substitute label with a way to show avatar/letter if theres none -->
-                        <StackPane styleClass="avatar-small" minWidth="32" minHeight="32"
-                                   prefWidth="32" prefHeight="32">
-                            <Label fx:id="avatarLetter" styleClass="avatar-letter-small"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane maxHeight="32" maxWidth="32" minHeight="32" minWidth="32" styleClass="avatar-small">
+                            <Label fx:id="avatarLetter" styleClass="avatar-letter-small" />
+                            <ImageView fx:id="avatarImage" fitHeight="32" fitWidth="32">
+                                <clip>
+                                    <Circle centerX="16" centerY="16" radius="16" />
+                                </clip>
+                            </ImageView>
                         </StackPane>
-                        <Label fx:id="userLabel" styleClass="user-name"/>
+                        <Label fx:id="userLabel" styleClass="user-name" />
                     </HBox>
                 </graphic>
-            </Button>
+                <items>
+                    <MenuItem onAction="#onShowProfile" text="%main.profile" />
+                    <SeparatorMenuItem />
+                    <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout" />
+                </items>
+            </MenuButton>
         </HBox>
     </top>
 
     <center>
         <StackPane>
             <ScrollPane fitToWidth="true" styleClass="games-scroll">
-                <FlowPane fx:id="gamesPane" styleClass="games-pane" hgap="16" vgap="16"/>
+                <FlowPane fx:id="gamesPane" hgap="16" styleClass="games-pane" vgap="16" />
             </ScrollPane>
-            <Label fx:id="emptyLabel" text="%main.empty" styleClass="muted" visible="false" mouseTransparent="true"/>
+            <Label fx:id="emptyLabel" mouseTransparent="true" styleClass="muted" text="%main.empty" visible="false" />
         </StackPane>
     </center>
 
     <right>
-        <VBox fx:id="detailPane" styleClass="detail-pane" prefWidth="280" spacing="10"
-              visible="false" managed="false">
-            <HBox spacing="8" alignment="TOP_LEFT">
-                <Label fx:id="detailName" styleClass="title" wrapText="true"
-                       HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-                <Button text="✕" styleClass="icon-button" onAction="#onCloseDetail"/>
+        <VBox fx:id="detailPane" managed="false" prefWidth="280" spacing="10" styleClass="detail-pane" visible="false">
+            <HBox alignment="TOP_LEFT" spacing="8">
+                <Label fx:id="detailName" maxWidth="Infinity" styleClass="title" wrapText="true" HBox.hgrow="ALWAYS" />
+                <Button onAction="#onCloseDetail" styleClass="icon-button" text="✕" />
             </HBox>
-            <Label fx:id="detailPlayed" styleClass="muted"/>
-            <Label fx:id="detailAdded" styleClass="muted"/>
-            <Button fx:id="playButton" text="%main.play" maxWidth="Infinity" onAction="#onPlay"/>
-            <Button text="%main.edit" styleClass="secondary" maxWidth="Infinity" onAction="#onEditGame"/>
-            <Button fx:id="deleteButton" text="%main.delete" styleClass="danger" maxWidth="Infinity" onAction="#onDeleteGame"/>
+            <Label fx:id="detailPlayed" styleClass="muted" />
+            <Label fx:id="detailAdded" styleClass="muted" />
+            <Button fx:id="playButton" maxWidth="Infinity" onAction="#onPlay" text="%main.play" />
+            <Button maxWidth="Infinity" onAction="#onEditGame" styleClass="secondary" text="%main.edit" />
+            <Button fx:id="deleteButton" maxWidth="Infinity" onAction="#onDeleteGame" styleClass="danger" text="%main.delete" />
         </VBox>
     </right>
 </BorderPane>

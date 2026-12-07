@@ -38,6 +38,9 @@ public class FxmlLoader {
                   .toExternalForm(),
               Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/button.css"))
                   .toExternalForm(),
+              Objects.requireNonNull(
+                      FxmlLoader.class.getResource("/css/components/context-menu.css"))
+                  .toExternalForm(),
               Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/field.css"))
                   .toExternalForm());
 

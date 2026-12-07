@@ -10,8 +10,8 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-
 <?import sk.upjs.ics.common.ui.VulpixButton?>
+
 <HBox alignment="CENTER_LEFT" prefHeight="700" prefWidth="1100" styleClass="login-root" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.auth.ui.LoginController">
     <StackPane fx:id="hero" maxHeight="954" maxWidth="874" minWidth="0" prefWidth="580" styleClass="login-hero" HBox.hgrow="ALWAYS">
         <HBox.margin>

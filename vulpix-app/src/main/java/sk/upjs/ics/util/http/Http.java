@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 @RequiredArgsConstructor
 public class Http {
-  private static final String BASE_URL =
+  public static final String BASE_URL =
       System.getProperty("vulpix.api.url", "http://localhost:5000/api");
 
   private final HttpClient client =

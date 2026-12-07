@@ -11,6 +11,8 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
@@ -34,6 +36,7 @@ import sk.upjs.ics.play.dao.PlaySessionDao;
 import sk.upjs.ics.util.Router;
 import sk.upjs.ics.util.http.ApiErrorMessages;
 import sk.upjs.ics.util.http.ApiException;
+import sk.upjs.ics.util.http.Http;
 
 @Component
 @Scope("prototype")
@@ -51,7 +54,6 @@ public class LibraryController {
 
   @FXML private ResourceBundle resources;
   @FXML private ListView<CollectionEntity> collectionsList;
-  @FXML private Label userLabel;
   @FXML private TextField searchField;
   @FXML private FlowPane gamesPane;
   @FXML private Label emptyLabel;
@@ -62,6 +64,11 @@ public class LibraryController {
   @FXML private Button playButton;
   @FXML private Button deleteButton;
 
+  // Profile dropdown
+  @FXML private Label avatarLetter;
+  @FXML private ImageView avatarImage;
+  @FXML private Label userLabel;
+
   private CollectionEntity selectedCollection;
   private List<ApplicationEntity> currentApps = new ArrayList<>();
   private ApplicationEntity selectedApp;
@@ -70,7 +77,6 @@ public class LibraryController {
   private void initialize() {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
-    userLabel.setText(profile.username());
     setUpCollectionsList();
     reloadCollections();
 
@@ -88,6 +94,18 @@ public class LibraryController {
 
     loadApplications(profile.id());
     deleteButton.disableProperty().bind(playButton.disableProperty());
+
+    setupProfileDropdown(profile);
+  }
+
+  private void setupProfileDropdown(UserProfileDto profile) {
+    String name = profile.username();
+    userLabel.setText(name);
+    avatarLetter.setText(name.substring(0, 1).toUpperCase());
+
+    if (profile.avatarImg() != null) {
+      avatarImage.setImage(new Image(Http.BASE_URL + "/media/" + profile.avatarImg(), true));
+    }
   }
 
   private void loadApplications(UUID userId) {
@@ -179,6 +197,7 @@ public class LibraryController {
     detailAdded.setText(resources.getString("main.added") + " " + addedDate);
   }
 
+  // TODO: move to utils, you will use it in several other places
   private String formatPlayed(long seconds) {
     return String.format(resources.getString("main.played"), seconds / 3600, (seconds % 3600) / 60);
   }
@@ -202,8 +221,19 @@ public class LibraryController {
   }
 
   @FXML
+  private void onShowSettings() {
+    router.openSettings();
+  }
+
+  @FXML
   private void onShowProfile() {
     router.toProfile();
+  }
+
+  @FXML
+  private void onLogout() {
+    authService.logout();
+    router.toLogin();
   }
 
   @FXML
@@ -297,12 +327,6 @@ public class LibraryController {
   }
 
   @FXML
-  private void onLogout() {
-    authService.logout();
-    router.toLogin();
-  }
-
-  @FXML
   private void onCloseDetail() {
     selectedApp = null;
     gamesPane.getChildren().forEach(n -> n.getStyleClass().remove("selected"));
@@ -365,11 +389,6 @@ public class LibraryController {
                 showError(e);
               }
             });
-  }
-
-  @FXML
-  private void onShowSettings() {
-    router.openSettings();
   }
 
   private void setUpCollectionsList() {

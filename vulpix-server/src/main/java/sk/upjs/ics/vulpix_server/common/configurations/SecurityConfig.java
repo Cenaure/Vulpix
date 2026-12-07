@@ -23,7 +23,7 @@ public class SecurityConfig {
             auth ->
                 auth.dispatcherTypeMatchers(DispatcherType.ERROR)
                     .permitAll() // don't require auth in internal exception handling
-                    .requestMatchers("/auth/sign-up", "/auth/sign-in", "/auth/refresh")
+                    .requestMatchers("/auth/sign-up", "/auth/sign-in", "/auth/refresh", "/media/**")
                     .permitAll()
                     .anyRequest()
                     .authenticated())
