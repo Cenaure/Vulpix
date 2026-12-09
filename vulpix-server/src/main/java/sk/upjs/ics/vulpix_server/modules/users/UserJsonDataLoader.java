@@ -29,7 +29,7 @@ public class UserJsonDataLoader implements CommandLineRunner {
   @Value("classpath:data/users-seed.json")
   private Resource usersSeed;
 
-  @Transactional // @Transactional means all or none
+  @Transactional
   @Override
   public void run(String... args) {
     if (this.userService.count() != 0) return;

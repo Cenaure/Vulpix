@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.dto.application.ApplicationDto;
-import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.library.ui.AddApplicationController;
 import sk.upjs.ics.util.fxml.FxmlLoader;
 import sk.upjs.ics.util.fxml.Scene;

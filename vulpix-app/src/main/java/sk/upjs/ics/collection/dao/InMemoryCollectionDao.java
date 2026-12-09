@@ -14,8 +14,6 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
-import sk.upjs.ics.entities.ApplicationEntity;
-import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.library.service.ApplicationService;
 
 @Component

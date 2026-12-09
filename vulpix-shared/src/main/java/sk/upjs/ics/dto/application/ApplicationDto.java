@@ -9,7 +9,6 @@ public record ApplicationDto(
     String name,
     Long playedSeconds,
     UUID backgroundImage,
-    UUID logoImg,
     UUID iconImg,
     UUID coverImg,
     Boolean isPrivate,

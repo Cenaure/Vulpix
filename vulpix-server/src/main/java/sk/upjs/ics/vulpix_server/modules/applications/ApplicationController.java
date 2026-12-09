@@ -5,11 +5,9 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.application.CreateApplicationDto;
 import sk.upjs.ics.dto.application.UpdateApplicationDto;
@@ -22,7 +20,6 @@ import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 @RequiredArgsConstructor
 public class ApplicationController {
   private final ApplicationService applicationService;
-  private final ApplicationImageService applicationImageService;
   private final AuthService authService;
 
   // Per user
@@ -73,46 +70,6 @@ public class ApplicationController {
     User user = this.authService.getMe(userId);
 
     this.applicationService.delete(id, user.id());
-  }
-
-  // Images, kind is one of cover, background, logo, icon
-  @PutMapping(value = "/{id}/images/{kind}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-  public ApplicationDto uploadImage(
-      @PathVariable UUID id,
-      @PathVariable String kind,
-      @RequestParam("file") MultipartFile file,
-      @AuthenticationPrincipal Jwt jwt) {
-    UUID userId = UUID.fromString(jwt.getSubject());
-    User user = this.authService.getMe(userId);
-
-    return this.applicationImageService
-        .upload(id, user.id(), ImageKind.fromPath(kind), file)
-        .toApplicationDto();
-  }
-
-  @DeleteMapping("/{id}/images/{kind}")
-  public ApplicationDto deleteImage(
-      @PathVariable UUID id, @PathVariable String kind, @AuthenticationPrincipal Jwt jwt) {
-    UUID userId = UUID.fromString(jwt.getSubject());
-    User user = this.authService.getMe(userId);
-
-    return this.applicationImageService
-        .clear(id, user.id(), ImageKind.fromPath(kind))
-        .toApplicationDto();
-  }
-
-  // Without steamGridDbGameId the first SteamGridDB search result for the application name is used
-  @PostMapping("/{id}/images/autoselect")
-  public ApplicationDto autoselectImages(
-      @PathVariable UUID id,
-      @RequestParam(required = false) Long steamGridDbGameId,
-      @AuthenticationPrincipal Jwt jwt) {
-    UUID userId = UUID.fromString(jwt.getSubject());
-    User user = this.authService.getMe(userId);
-
-    return this.applicationImageService
-        .autoselect(id, user.id(), steamGridDbGameId)
-        .toApplicationDto();
   }
 
   // Public API

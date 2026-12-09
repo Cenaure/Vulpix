@@ -1,7 +1,5 @@
 package sk.upjs.ics.library.service;
 
-import static sk.upjs.ics.util.DtoToEntity.toEntity;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -21,6 +19,7 @@ public class ApplicationService {
   private final SessionStore sessionStore;
 
   public ApplicationDto create(CreateApplicationDto dto) {
+
     return this.applicationDao.create(dto);
   }
 
@@ -43,10 +42,6 @@ public class ApplicationService {
 
   public void delete(UUID id) {
     this.applicationDao.delete(id);
-  }
-
-  public ApplicationDto autoselectImages(UUID id, Long steamGridDbGameId) {
-    return this.applicationDao.autoselectImages(id, steamGridDbGameId);
   }
 
   private boolean isMe(UUID userId) {

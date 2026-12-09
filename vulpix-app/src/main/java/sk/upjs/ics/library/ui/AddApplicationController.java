@@ -25,9 +25,7 @@ import sk.upjs.ics.dto.application.CreateApplicationDto;
 import sk.upjs.ics.dto.application.UpdateApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
-import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
-import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.library.service.ApplicationService;
@@ -158,7 +156,8 @@ public class AddApplicationController {
 
     ApplicationDto saved =
         editing == null
-            ? applicationService.create(new CreateApplicationDto(name, protonVersion, launchOptions))
+            ? applicationService.create(
+                new CreateApplicationDto(name, protonVersion, launchOptions))
             : applicationService.update(
                 editing.id(),
                 new UpdateApplicationDto(

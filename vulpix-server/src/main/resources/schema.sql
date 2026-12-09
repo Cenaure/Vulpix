@@ -56,7 +56,6 @@ CREATE TABLE IF NOT EXISTS applications
     CONSTRAINT a_played_seconds_rule CHECK (played_seconds >= 0),
 
     background_img UUID,
-    logo_img       UUID,
     icon_img       UUID,
     cover_img      UUID,
 

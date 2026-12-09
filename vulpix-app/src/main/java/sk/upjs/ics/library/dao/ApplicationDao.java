@@ -19,7 +19,5 @@ public interface ApplicationDao {
 
   //  ApplicationDto uploadImage(UUID id, String kind, )
 
-  ApplicationDto autoselectImages(UUID id, Long steamGridDbGameId);
-
   List<ApplicationDto> getByUser(UUID ownerId);
 }

@@ -41,13 +41,6 @@ public class RestApplicationDao implements ApplicationDao {
   }
 
   @Override
-  public ApplicationDto autoselectImages(UUID id, Long steamGridDbGameId) {
-    String path = "/applications/" + id + "/images/autoselect";
-    if (steamGridDbGameId != null) path += "?steamGridDbGameId=" + steamGridDbGameId;
-    return http.post(path, ApplicationDto.class);
-  }
-
-  @Override
   public List<ApplicationDto> getByUser(UUID ownerId) {
     return Arrays.asList(http.get("/applications/users/" + ownerId, ApplicationDto[].class));
   }

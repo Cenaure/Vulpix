@@ -19,10 +19,14 @@ public class ApplicationService {
   private final ApplicationRepository applicationRepository;
   private final UserService userService;
   private final MediaService mediaService;
+  private final ApplicationImageService applicationImageService;
 
   public Application create(UUID userId, CreateApplicationDto dto) {
-    return this.applicationRepository.create(
-        userId, dto.name(), dto.protonVersion(), dto.launchOptions());
+    Application created =
+        this.applicationRepository.create(
+            userId, dto.name(), dto.protonVersion(), dto.launchOptions());
+
+    return this.applicationImageService.autoselect(created);
   }
 
   public List<Application> find(UUID userId) {
@@ -62,7 +66,7 @@ public class ApplicationService {
     boolean deleted = this.applicationRepository.delete(id, userId);
     if (!deleted) throw new NotFoundException(ApiExceptionCodes.APPLICATION_NOT_FOUND);
 
-    Stream.of(app.coverImg(), app.backgroundImg(), app.logoImg(), app.iconImg())
+    Stream.of(app.coverImg(), app.backgroundImg(), app.iconImg())
         .forEach(this.mediaService::deleteIfExists);
   }
 }

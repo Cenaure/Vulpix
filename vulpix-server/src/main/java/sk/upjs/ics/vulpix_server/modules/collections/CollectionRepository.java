@@ -63,12 +63,11 @@ public class CollectionRepository {
         .optional();
   }
 
-  // Applications of other users that became private are hidden from the requester
   public List<Application> findApplications(UUID collectionId, UUID requesterId) {
     return this.jdbc
         .sql(
             """
-            SELECT a.id, a.user_id, a.name, a.played_seconds, a.background_img, a.logo_img, a.icon_img, a.cover_img, a.is_private, a.proton_version, a.launch_options, a.added_at
+            SELECT a.id, a.user_id, a.name, a.played_seconds, a.background_img, a.icon_img, a.cover_img, a.is_private, a.proton_version, a.launch_options, a.added_at
             FROM applications a
             JOIN collection_applications ca ON ca.application_id = a.id
             WHERE ca.collection_id = :collection_id

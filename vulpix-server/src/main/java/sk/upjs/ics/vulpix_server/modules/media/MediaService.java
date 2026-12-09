@@ -49,7 +49,7 @@ public class MediaService {
     }
   }
 
-  // for images downloaded from SteamGridDB or extracted from an exe
+  // for images downloaded from SteamGridDB
   public UUID save(InputStream inputStream) {
     byte[] bytes;
     try {
@@ -126,7 +126,7 @@ public class MediaService {
   private Path find(UUID id) {
     return Arrays.stream(ImageFormat.values())
         .map(format -> this.rootLocation.resolve(id + "." + format.getExtension()))
-        .filter(Files::isRegularFile)
+        .filter(Files::isRegularFile) // filters existed files
         .findFirst()
         .orElseThrow(() -> new NotFoundException(ApiExceptionCodes.MEDIA_NOT_FOUND));
   }

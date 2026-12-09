@@ -11,9 +11,7 @@ import org.springframework.http.MediaType;
 @RequiredArgsConstructor
 public enum ImageFormat {
   PNG("png", MediaType.IMAGE_PNG),
-  JPEG("jpg", MediaType.IMAGE_JPEG),
-  WEBP("webp", MediaType.parseMediaType("image/webp")),
-  ICO("ico", MediaType.parseMediaType("image/x-icon"));
+  JPEG("jpg", MediaType.IMAGE_JPEG);
 
   private final String extension;
   private final MediaType mediaType;
@@ -21,13 +19,6 @@ public enum ImageFormat {
   public static Optional<ImageFormat> detect(byte[] b) {
     if (startsWith(b, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) return Optional.of(PNG);
     if (startsWith(b, 0xFF, 0xD8, 0xFF)) return Optional.of(JPEG);
-    if (startsWith(b, 'R', 'I', 'F', 'F')
-        && b.length >= 12
-        && b[8] == 'W'
-        && b[9] == 'E'
-        && b[10] == 'B'
-        && b[11] == 'P') return Optional.of(WEBP);
-    if (startsWith(b, 0x00, 0x00, 0x01, 0x00)) return Optional.of(ICO);
     return Optional.empty();
   }
 

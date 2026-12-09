@@ -29,9 +29,7 @@ import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
-import sk.upjs.ics.entities.ApplicationEntity;
 import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
-import sk.upjs.ics.entities.CollectionEntity;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.launcher.runners.RunnerSpecifications;
@@ -170,8 +168,10 @@ public class LibraryController {
     hoverData.visibleProperty().setValue(false);
 
     ImageView coverImage = new ImageView();
-    if (app.coverImg() != null ) {
+    if (app.coverImg() != null) {
       coverImage.setImage(new Image(Http.BASE_URL + "/media/" + app.coverImg(), true));
+      coverImage.setFitWidth(150);
+      coverImage.setFitHeight(200);
     }
 
     // TODO: check whether there is an actual cover or  placeholder is needed
@@ -191,7 +191,7 @@ public class LibraryController {
 
     cover.setOnMouseEntered(
         e -> {
-         hoverData.visibleProperty().setValue(true);
+          hoverData.visibleProperty().setValue(true);
         });
 
     cover.setOnMouseExited(
@@ -295,8 +295,8 @@ public class LibraryController {
     t.start();
   }
 
-  @NonNull
-  private Task<Void> getTask(Optional<ApplicationSpecificationsEntity> specifications, ApplicationDto app) {
+  @NonNull private Task<Void> getTask(
+      Optional<ApplicationSpecificationsEntity> specifications, ApplicationDto app) {
     ApplicationSpecificationsEntity s = specifications.get();
 
     Task<Void> task =

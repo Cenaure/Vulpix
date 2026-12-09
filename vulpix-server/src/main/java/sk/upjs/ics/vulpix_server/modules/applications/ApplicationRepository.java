@@ -25,7 +25,6 @@ public class ApplicationRepository {
               rs.getObject("name", String.class),
               rs.getObject("played_seconds", Long.class),
               rs.getObject("background_img", UUID.class),
-              rs.getObject("logo_img", UUID.class),
               rs.getObject("icon_img", UUID.class),
               rs.getObject("cover_img", UUID.class),
               rs.getObject("is_private", Boolean.class),
@@ -39,7 +38,7 @@ public class ApplicationRepository {
             """
             INSERT INTO applications(user_id, name, proton_version, launch_options)
             VALUES (:user_id, :name, :proton_version, :launch_options)
-            RETURNING id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            RETURNING id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             """)
         .param("user_id", userId)
         .param("name", name)
@@ -53,7 +52,7 @@ public class ApplicationRepository {
     return this.jdbc
         .sql(
             """
-            SELECT id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            SELECT id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             FROM applications
             WHERE user_id = :user_id
             """)
@@ -66,7 +65,7 @@ public class ApplicationRepository {
     return this.jdbc
         .sql(
             """
-            SELECT id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            SELECT id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             FROM applications
             WHERE user_id = :user_id AND is_private = FALSE
             """)
@@ -79,7 +78,7 @@ public class ApplicationRepository {
     return this.jdbc
         .sql(
             """
-            SELECT id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            SELECT id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             FROM applications
             WHERE id = :id
             """)
@@ -101,7 +100,7 @@ public class ApplicationRepository {
             UPDATE applications
             SET name = :name, proton_version = :proton_version, launch_options = :launch_options, is_private = :is_private
             WHERE id = :id AND user_id = :user_id
-            RETURNING id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            RETURNING id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             """)
         .param("id", id)
         .param("user_id", userId)
@@ -134,7 +133,7 @@ public class ApplicationRepository {
             UPDATE applications
             SET %s = :image_id
             WHERE id = :id AND user_id = :user_id
-            RETURNING id, user_id, name, played_seconds, background_img, logo_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
+            RETURNING id, user_id, name, played_seconds, background_img, icon_img, cover_img, is_private, proton_version, launch_options, added_at
             """
                 .formatted(kind.getColumn()))
         .param("id", id)

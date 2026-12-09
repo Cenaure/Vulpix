@@ -50,28 +50,31 @@ public class SteamGridDbClient {
     this.cdn = RestClient.builder().requestFactory(requestFactory).build();
   }
 
-  public List<Game> search(String term) {
+  // First autocomplete result for the name
+  public Optional<Long> findGameId(String name) {
     Response<List<Game>> response =
         this.call(
             () ->
                 this.api
                     .get()
-                    .uri("/search/autocomplete/{term}", term)
+                    .uri("/search/autocomplete/{term}", name)
                     .retrieve()
                     .body(new ParameterizedTypeReference<Response<List<Game>>>() {}));
 
-    return response == null || response.data() == null ? List.of() : response.data();
+    if (response == null || response.data() == null) return Optional.empty();
+    return response.data().stream().findFirst().map(Game::id);
   }
 
-  // Best rated static, non NSFW and non humor image of the given kind
-  public Optional<Image> findImage(long gameId, ImageKind kind) {
+  // Best rated static, non NSFW and non humor PNG or JPEG image of the given kind
+  public Optional<String> findImageUrl(long gameId, ImageKind kind) {
     String type =
         switch (kind) {
           case COVER -> "grids";
           case BACKGROUND -> "heroes";
-          case LOGO -> "logos";
           case ICON -> "icons";
         };
+    // Icons are only PNG or ICO on SteamGridDB
+    String mimes = kind == ImageKind.ICON ? "image/png" : "image/png,image/jpeg";
 
     Response<List<Image>> response =
         this.call(
@@ -83,6 +86,7 @@ public class SteamGridDbClient {
                           builder
                               .path("/{type}/game/{gameId}")
                               .queryParam("types", "static")
+                              .queryParam("mimes", mimes)
                               .queryParam("nsfw", "false")
                               .queryParam("humor", "false")
                               .queryParam("limit", 1);
@@ -93,7 +97,7 @@ public class SteamGridDbClient {
                     .body(new ParameterizedTypeReference<Response<List<Image>>>() {}));
 
     if (response == null || response.data() == null) return Optional.empty();
-    return response.data().stream().findFirst();
+    return response.data().stream().findFirst().map(Image::url);
   }
 
   // The body is streamed to the consumer, so MediaService can enforce its size limit

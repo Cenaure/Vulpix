@@ -31,7 +31,6 @@ erDiagram
         TEXT name "NOT NULL"
         BIGINT played_seconds "NOT NULL, DEFAULT 0"
         UUID background_img
-        UUID logo_img
         UUID icon_img
         UUID cover_img
         BOOLEAN is_private "NOT NULL, DEFAULT FALSE"
