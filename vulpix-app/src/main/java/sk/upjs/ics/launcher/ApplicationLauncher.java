@@ -6,16 +6,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 import sk.upjs.ics.launcher.runners.*;
+import sk.upjs.ics.util.Os;
 
 public class ApplicationLauncher {
 
   public static IApplicationRunner retrieveRunner(
       Path forApplication, RunnerSpecifications specifications) {
-    String os = System.getProperty("os.name");
-    System.out.println(os);
-
     RunnerKind kind =
-        os.contains("Linux")
+        Os.current() == Os.LINUX
             ? isWindowsExecutable(forApplication)
                 ? RunnerKind.LINUX_PROTON
                 : RunnerKind.LINUX_NATIVE
@@ -69,5 +67,18 @@ public class ApplicationLauncher {
     // Windows executable starts with 'MZ'
     // https://en.wikipedia.org/wiki/DOS_MZ_executable
     return bytes.length == 2 && bytes[0] == 'M' && bytes[1] == 'Z';
+  }
+
+  public static boolean isRunnable(Path path) {
+    if (!Files.isRegularFile(path)) return false;
+    try (InputStream in = Files.newInputStream(path)) {
+      byte[] h = in.readNBytes(4);
+      boolean win = h.length >= 2 && h[0] == 'M' && h[1] == 'Z';
+      boolean linux = h.length == 4 && h[0] == 0x7F && h[1] == 'E' && h[2] == 'L' && h[3] == 'F';
+      boolean script = h.length >= 2 && h[0] == '#' && h[1] == '!';
+      return win || ((linux || script) && Files.isExecutable(path));
+    } catch (IOException e) {
+      return false;
+    }
   }
 }

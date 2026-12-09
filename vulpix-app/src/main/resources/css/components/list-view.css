@@ -1,0 +1,59 @@
+.list-view {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -border;
+    -fx-border-radius: 6;
+    -fx-padding: 4;
+}
+
+.list-view:focused {
+    -fx-background-color: -surface;
+    -fx-background-insets: 0;
+    -fx-border-color: -accent;
+}
+
+.list-view.flat,
+.list-view.flat:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+}
+
+.list-view .list-cell {
+    -fx-background-color: transparent;
+    -fx-background-insets: 1 0;
+    -fx-background-radius: 4;
+    -fx-text-fill: -fg;
+    -fx-padding: 8 10;
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: -surface-hover;
+}
+
+.list-view .list-cell:filled:selected,
+.list-view .list-cell:filled:selected:hover {
+    -fx-background-color: -accent, -surface-hover;
+    -fx-background-insets: 1 0, 1 0 1 3;
+    -fx-background-radius: 4, 0 4 4 0;
+    -fx-text-fill: -accent;
+}
+
+.list-view .placeholder .label {
+    -fx-text-fill: -fg-muted;
+}
+
+.list-view .scroll-bar:vertical {
+    -fx-pref-width: 8;
+    -fx-padding: 0 0 0 2;
+}
+
+.list-view .scroll-bar:horizontal {
+    -fx-pref-height: 8;
+    -fx-padding: 2 0 0 0;
+}
+
+.list-view > .corner {
+    -fx-background-color: transparent;
+}

@@ -6,21 +6,20 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
+import sk.upjs.ics.launcher.ApplicationSpecifications;
 
 @Component
 @Profile("demo")
 public class InMemoryApplicationSpecificationsDao implements ApplicationSpecificationsDao {
-  private final Map<UUID, ApplicationSpecificationsEntity> store = new HashMap<>();
+  private final Map<UUID, ApplicationSpecifications> store = new HashMap<>();
 
   @Override
-  public synchronized Optional<ApplicationSpecificationsEntity> getByApplicationId(
-      UUID applicationId) {
+  public synchronized Optional<ApplicationSpecifications> getByApplicationId(UUID applicationId) {
     return Optional.ofNullable(store.get(applicationId));
   }
 
   @Override
-  public synchronized ApplicationSpecificationsEntity save(ApplicationSpecificationsEntity spec) {
+  public synchronized ApplicationSpecifications save(ApplicationSpecifications spec) {
     store.put(spec.applicationId(), spec);
     return spec;
   }

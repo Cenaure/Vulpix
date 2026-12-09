@@ -1,14 +1,11 @@
 package sk.upjs.ics.library.ui;
 
-import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.*;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import javafx.concurrent.Task;
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -19,9 +16,9 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Rectangle;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
-import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.AuthService;
 import sk.upjs.ics.auth.SessionStore;
@@ -29,13 +26,10 @@ import sk.upjs.ics.collection.dao.CollectionDao;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
-import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
-import sk.upjs.ics.exceptions.ApiExceptionCodes;
-import sk.upjs.ics.launcher.ApplicationLauncher;
-import sk.upjs.ics.launcher.runners.RunnerSpecifications;
+import sk.upjs.ics.launcher.ApplicationSpecifications;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.library.service.ApplicationService;
-import sk.upjs.ics.play.dao.PlaySessionDao;
+import sk.upjs.ics.play.service.PlaySessionService;
 import sk.upjs.ics.util.Router;
 import sk.upjs.ics.util.http.ApiErrorMessages;
 import sk.upjs.ics.util.http.ApiException;
@@ -45,15 +39,13 @@ import sk.upjs.ics.util.http.Http;
 @Scope("prototype")
 @RequiredArgsConstructor
 public class LibraryController {
-  // Spring DI
   private final SessionStore sessionStore;
   private final Router router;
   private final CollectionDao collectionDao;
   private final ApplicationService applicationService;
   private final AuthService authService;
   private final ApplicationSpecificationsDao specificationsDao;
-  private final PlaySessionDao playSessionDao;
-  private final ApplicationLauncher appLauncher = new ApplicationLauncher();
+  private final PlaySessionService playSessionService;
 
   @FXML private ResourceBundle resources;
   @FXML private ListView<CollectionDto> collectionsList;
@@ -61,6 +53,9 @@ public class LibraryController {
   @FXML private FlowPane gamesPane;
   @FXML private Label emptyLabel;
   @FXML private VBox detailPane;
+  @FXML private StackPane detailHero;
+  @FXML private ImageView detailBackground;
+  @FXML private ImageView detailIcon;
   @FXML private Label detailName;
   @FXML private Label detailPlayed;
   @FXML private Label detailAdded;
@@ -81,6 +76,7 @@ public class LibraryController {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
     setUpCollectionsList();
+    setUpDetailHero();
     reloadCollections();
 
     collectionsList
@@ -96,6 +92,7 @@ public class LibraryController {
     searchField.textProperty().addListener((obs, oldVal, newVal) -> refresh());
 
     loadApplications(profile.id());
+    setUpPlayButton(profile.id());
     deleteButton.disableProperty().bind(playButton.disableProperty());
 
     setupProfileDropdown(profile);
@@ -209,6 +206,8 @@ public class LibraryController {
     if (!visible) {
       return;
     }
+    detailBackground.setImage(mediaImage(app.backgroundImage()));
+    detailIcon.setImage(mediaImage(app.iconImg()));
     detailName.setText(app.name());
     detailPlayed.setText(formatPlayed(app.playedSeconds()));
     String addedDate =
@@ -218,9 +217,34 @@ public class LibraryController {
             .format(app.addedAt());
 
     detailAdded.setText(resources.getString("main.added") + " " + addedDate);
+
+    // only one game at a time: while any game runs, Play is disabled for all of them
+    BooleanBinding anyRunning = playSessionService.getRunningApp().isNotNull();
+    BooleanBinding thisRunning = playSessionService.getRunningApp().isEqualTo(app.id());
+
+    playButton.disableProperty().bind(anyRunning);
+    playButton
+        .textProperty()
+        .bind(
+            Bindings.when(thisRunning.and(playSessionService.getStatus().isNotEmpty()))
+                .then(playSessionService.getStatus())
+                .otherwise(
+                    Bindings.when(anyRunning.and(thisRunning.not()))
+                        .then(resources.getString("main.otherRunning"))
+                        .otherwise(resources.getString("main.play"))));
   }
 
-  // TODO: move to utils, you will use it in several other places
+  private void setUpDetailHero() {
+    Rectangle clip = new Rectangle();
+    clip.widthProperty().bind(detailHero.widthProperty());
+    clip.heightProperty().bind(detailHero.heightProperty());
+    detailHero.setClip(clip);
+  }
+
+  private static Image mediaImage(UUID id) {
+    return id == null ? null : new Image(Http.BASE_URL + "/media/" + id, true);
+  }
+
   private String formatPlayed(long seconds) {
     return String.format(resources.getString("main.played"), seconds / 3600, (seconds % 3600) / 60);
   }
@@ -264,7 +288,7 @@ public class LibraryController {
     ApplicationDto app = selectedApp;
     if (app == null) return;
 
-    Optional<ApplicationSpecificationsEntity> specifications =
+    Optional<ApplicationSpecifications> specifications =
         specificationsDao.getByApplicationId(app.id());
 
     if (specifications.isEmpty()) {
@@ -272,87 +296,25 @@ public class LibraryController {
       return;
     }
 
-    Task<Void> task = getTask(specifications, app);
-    playButton.setDisable(true);
-    task.messageProperty().addListener((obs, o, msg) -> playButton.setText(msg));
-    task.setOnSucceeded(
-        e -> {
-          resetPlayButton();
-          loadApplications(app.userId());
-        });
+    playSessionService.play(app.id(), specifications.get());
+  }
 
-    task.setOnFailed(
-        e -> {
-          resetPlayButton();
-          loadApplications(app.userId());
-          Throwable error = task.getException();
+  // the game may have been started from an earlier library screen
+  // state comes from the service
+  private void setUpPlayButton(UUID userId) {
+
+    // replaces the callback of the previous library screen
+    playSessionService.setOnFinished(
+        error -> {
+          loadApplications(userId); // played time changed
+          if (error == null) return;
+
           String msg =
               error instanceof ApiException
                   ? ApiErrorMessages.message(error, resources)
                   : resources.getString("error.launchFailed");
-
           new Alert(Alert.AlertType.ERROR, msg).showAndWait();
         });
-    Thread t = new Thread(task, "game");
-    t.setDaemon(true);
-    t.start();
-  }
-
-  @NonNull private Task<Void> getTask(
-      Optional<ApplicationSpecificationsEntity> specifications, ApplicationDto app) {
-    ApplicationSpecificationsEntity s = specifications.get();
-
-    Task<Void> task =
-        new Task<>() {
-          @Override
-          protected Void call() throws Exception {
-            startSession(app.id());
-            ScheduledExecutorService pinger =
-                Executors.newSingleThreadScheduledExecutor(
-                    r -> {
-                      Thread t = new Thread(r, "play-ping");
-                      t.setDaemon(true);
-                      return t;
-                    });
-            pinger.scheduleAtFixedRate(
-                () -> {
-                  try {
-                    playSessionDao.ping(app.id());
-                  } catch (RuntimeException e) {
-                    System.out.println("Ping failed" + e.getMessage());
-                  }
-                },
-                60,
-                60,
-                TimeUnit.SECONDS);
-            try {
-              appLauncher.runApplication(
-                  Path.of(s.applicationPath()),
-                  this::updateMessage,
-                  new RunnerSpecifications(s.protonVersion(), s.winePrefix()));
-            } finally {
-              pinger.shutdownNow();
-              playSessionDao.finish(app.id());
-            }
-            return null;
-          }
-        };
-    return task;
-  }
-
-  private void startSession(UUID appID) {
-    try {
-      playSessionDao.start(appID);
-    } catch (ApiException e) {
-      if (e.getCode() != ApiExceptionCodes.PLAY_SESSION_ALREADY_STARTED) throw e;
-      playSessionDao.finish(appID);
-      playSessionDao.start(appID);
-    }
-  }
-
-  private void resetPlayButton() {
-    playButton.setDisable(false);
-    playButton.setText(resources.getString("main.play"));
   }
 
   @FXML
@@ -431,7 +393,10 @@ public class LibraryController {
                   setText(empty || item == null ? null : item.name());
                 }
               };
-          MenuItem delete = new MenuItem(resources.getString("main.deleteCollection"));
+          Label trashIcon = new Label("");
+          trashIcon.getStyleClass().add("ph-icon");
+          MenuItem delete = new MenuItem(resources.getString("main.deleteCollection"), trashIcon);
+          delete.getStyleClass().add("danger");
           delete.setOnAction(e -> deleteCollection(cell.getItem()));
           ContextMenu menu = new ContextMenu(delete);
 
