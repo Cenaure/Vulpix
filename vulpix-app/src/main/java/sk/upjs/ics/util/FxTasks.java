@@ -7,7 +7,8 @@ import javafx.concurrent.Task;
 public final class FxTasks {
   private FxTasks() {}
 
-  public static <T> void call(Callable<T> work, Consumer<T> onSuccess, Consumer<Throwable> onError) {
+  public static <T> void call(
+      Callable<T> work, Consumer<T> onSuccess, Consumer<Throwable> onError) {
     Task<T> task =
         new Task<>() {
           @Override

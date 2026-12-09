@@ -49,7 +49,14 @@ public class FriendRequestCell extends ListCell<IncomingFriendshipDto> {
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
-    HBox row = new HBox(10, new Avatar(request.username(), request.avatarImg(), 32), name, spacer, accept, decline);
+    HBox row =
+        new HBox(
+            10,
+            new Avatar(request.username(), request.avatarImg(), 32),
+            name,
+            spacer,
+            accept,
+            decline);
     row.setAlignment(Pos.CENTER_LEFT);
     setGraphic(row);
   }

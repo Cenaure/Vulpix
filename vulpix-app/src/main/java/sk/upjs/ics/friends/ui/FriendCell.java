@@ -51,7 +51,13 @@ public class FriendCell extends ListCell<UserDto> {
     Region spacer = new Region();
     HBox.setHgrow(spacer, Priority.ALWAYS);
 
-    HBox row = new HBox(10, new Avatar(friend.username(), friend.avatarImg(), 32), new VBox(2, name, lastSeen), spacer, remove);
+    HBox row =
+        new HBox(
+            10,
+            new Avatar(friend.username(), friend.avatarImg(), 32),
+            new VBox(2, name, lastSeen),
+            spacer,
+            remove);
     row.setAlignment(Pos.CENTER_LEFT);
     setGraphic(row);
   }

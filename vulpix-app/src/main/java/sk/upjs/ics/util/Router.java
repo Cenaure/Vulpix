@@ -29,7 +29,7 @@ public class Router {
     openProtected(Scene.PROFILE, stage);
   }
 
-  public void toFriends(){
+  public void toFriends() {
     openProtected(Scene.FRIENDS, stage);
   }
 

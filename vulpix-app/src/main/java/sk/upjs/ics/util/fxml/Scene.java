@@ -9,7 +9,7 @@ public enum Scene {
   PROFILE("profile.fxml", "", 1080d, 1920d),
   ADD_APPLICATION("add-application.fxml", "add.title", 1080d, 1920d),
   SETTINGS("settings.fxml", "settings.title", 1080d, 1920d),
-  FRIENDS ("friends.fxml", "", 1080d, 1920d);
+  FRIENDS("friends.fxml", "", 1080d, 1920d);
 
   private final String fxml;
   private final String title_key;

@@ -86,3 +86,8 @@
 
 .button:disabled { -fx-opacity: 0.5 }
 
+.button.small {
+    -fx-padding: 5 10;
+    -fx-font-size: 12px;
+}
+
