@@ -32,7 +32,7 @@ public class FriendshipService {
     UserDto user =
         userDao
             .search(username.trim())
-            .orElseThrow(() -> new ApiException(404, ApiExceptionCodes.APPLICATION_NOT_FOUND));
+            .orElseThrow(() -> new ApiException(404, ApiExceptionCodes.USER_NOT_FOUND));
 
     UUID me = sessionStore.requireUserProfile().id();
     if (user.id().equals(me)) {

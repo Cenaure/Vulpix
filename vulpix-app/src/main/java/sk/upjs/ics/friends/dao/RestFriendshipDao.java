@@ -17,7 +17,7 @@ public class RestFriendshipDao implements FriendshipDao {
 
   @Override
   public List<UserDto> getFriends() {
-    return list(http.get("/friendships/", UserDto[].class));
+    return list(http.get("/friendships", UserDto[].class));
   }
 
   @Override
@@ -27,17 +27,17 @@ public class RestFriendshipDao implements FriendshipDao {
 
   @Override
   public void sendRequest(UUID toUserId) {
-    http.post("friendships/requests" + toUserId);
+    http.post("/friendships/requests/" + toUserId);
   }
 
   @Override
   public void acceptRequest(UUID friendshipId) {
-    http.delete("/friendships/requests/" + friendshipId);
+    http.post("/friendships/requests/" + friendshipId + "/accept");
   }
 
   @Override
-  public void declineRequest(UUID friendshipID) {
-    http.delete("/friendships/" + friendshipID);
+  public void declineRequest(UUID friendshipId) {
+    http.delete("/friendships/requests/" + friendshipId);
   }
 
   @Override
