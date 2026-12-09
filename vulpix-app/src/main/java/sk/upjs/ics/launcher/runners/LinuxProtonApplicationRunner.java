@@ -43,6 +43,9 @@ public class LinuxProtonApplicationRunner implements IApplicationRunner {
     if (this._specifications.winePrefix() != null && !this._specifications.winePrefix().isEmpty())
       environments.put("WINEPREFIX", this._specifications.winePrefix());
 
+    pb.command().addAll(this._specifications.launchArgs());
+    System.out.println("Command: " + pb.command());
+
     pb.redirectErrorStream(true);
     Process process = pb.start();
 

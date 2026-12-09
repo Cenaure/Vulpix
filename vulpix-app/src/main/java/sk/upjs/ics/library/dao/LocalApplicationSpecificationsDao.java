@@ -10,7 +10,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
+import sk.upjs.ics.launcher.ApplicationSpecifications;
 import sk.upjs.ics.util.AppData;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -18,29 +18,28 @@ import tools.jackson.databind.json.JsonMapper;
 @Profile("!demo")
 public class LocalApplicationSpecificationsDao implements ApplicationSpecificationsDao {
   private final JsonMapper mapper = JsonMapper.builder().build();
-  protected final Map<UUID, ApplicationSpecificationsEntity> store = new HashMap<>();
+  protected final Map<UUID, ApplicationSpecifications> store = new HashMap<>();
   private final Path file;
 
   public LocalApplicationSpecificationsDao() throws IOException {
     file = AppData.configDir("vulpix").resolve("launch-settings.json");
 
     if (Files.exists(file)) {
-      ApplicationSpecificationsEntity[] saved =
-          mapper.readValue(Files.readString(file), ApplicationSpecificationsEntity[].class);
-      for (ApplicationSpecificationsEntity spec : saved) {
+      ApplicationSpecifications[] saved =
+          mapper.readValue(Files.readString(file), ApplicationSpecifications[].class);
+      for (ApplicationSpecifications spec : saved) {
         store.put(spec.applicationId(), spec);
       }
     }
   }
 
   @Override
-  public synchronized Optional<ApplicationSpecificationsEntity> getByApplicationId(
-      UUID applicationId) {
+  public synchronized Optional<ApplicationSpecifications> getByApplicationId(UUID applicationId) {
     return Optional.ofNullable(store.get(applicationId));
   }
 
   @Override
-  public synchronized ApplicationSpecificationsEntity save(ApplicationSpecificationsEntity spec) {
+  public synchronized ApplicationSpecifications save(ApplicationSpecifications spec) {
     store.put(spec.applicationId(), spec);
     persist();
     return spec;

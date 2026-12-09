@@ -32,6 +32,8 @@ public class WindowsApplicationRunner implements IApplicationRunner {
             // game loads its assets relative to the working directory
             .directory(exe.getParent().toFile())
             .redirectErrorStream(true);
+    pb.command().addAll(_specifications.launchArgs());
+    System.out.println("Command: " + pb.command());
     Process process;
     try {
       process = pb.start();

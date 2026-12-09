@@ -1,8 +1,8 @@
-package sk.upjs.ics.entities;
+package sk.upjs.ics.launcher;
 
 import java.util.UUID;
 
-public record ApplicationSpecificationsEntity(
+public record ApplicationSpecifications(
     UUID applicationId,
     String applicationPath,
     String protonVersion,

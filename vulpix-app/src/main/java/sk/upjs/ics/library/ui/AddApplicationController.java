@@ -16,6 +16,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.context.annotation.Scope;
@@ -28,8 +29,10 @@ import sk.upjs.ics.dto.application.CreateApplicationDto;
 import sk.upjs.ics.dto.application.UpdateApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
-import sk.upjs.ics.entities.ApplicationSpecificationsEntity;
 import sk.upjs.ics.launcher.ApplicationLauncher;
+import sk.upjs.ics.launcher.ApplicationSpecifications;
+import sk.upjs.ics.launcher.proton.ProtonVersion;
+import sk.upjs.ics.launcher.proton.ProtonVersionScanner;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.library.service.ApplicationService;
 import sk.upjs.ics.util.Os;
@@ -39,6 +42,8 @@ import sk.upjs.ics.util.http.ApiErrorMessages;
 @Scope("prototype")
 @RequiredArgsConstructor
 public class AddApplicationController {
+  private static final String GE_PROTON_LATEST = "GE-Proton";
+
   @Setter private Runnable onSaved;
   private final CollectionDao collectionDao;
   private final SessionStore sessionStore;
@@ -49,7 +54,7 @@ public class AddApplicationController {
   @FXML private TextField nameField;
   @FXML private TextField pathField;
   @FXML private VBox protonBox;
-  @FXML private TextField protonVersionField;
+  @FXML private ComboBox<ProtonVersion> protonVersionBox;
   @FXML private TextField winePrefixField;
   @FXML private TextField launchOptionsField;
   @FXML private ListView<CollectionDto> collectionsList;
@@ -59,6 +64,8 @@ public class AddApplicationController {
   @FXML private VulpixButton saveButton;
 
   private ApplicationDto editing;
+  // stored as null, so umu-run falls back to UMU-Proton
+  private ProtonVersion defaultProton;
 
   @FXML
   private void initialize() {
@@ -77,6 +84,8 @@ public class AddApplicationController {
               protonBox.setManaged(show);
             });
 
+    setUpProtonVersions();
+
     collectionsList.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
     collectionsList.setCellFactory(
         lv ->
@@ -88,6 +97,49 @@ public class AddApplicationController {
               }
             });
     collectionsList.getItems().setAll(collectionDao.getAllByUser(profile.id()));
+  }
+
+  private void setUpProtonVersions() {
+    defaultProton = new ProtonVersion(resources.getString("add.protonVersion.default"), null);
+    protonVersionBox.getItems().add(defaultProton);
+    protonVersionBox.getItems().addAll(ProtonVersionScanner.scan());
+    protonVersionBox.setConverter(
+        new StringConverter<>() {
+          @Override
+          public String toString(ProtonVersion version) {
+            return version == null ? "" : version.name();
+          }
+
+          @Override
+          public ProtonVersion fromString(String text) {
+            return null; // not editable
+          }
+        });
+    protonVersionBox.setValue(defaultProton);
+  }
+
+  private String toProtonPath(ProtonVersion version) {
+    if (version == null || version == defaultProton) return null;
+    return version.path() == null ? GE_PROTON_LATEST : version.path().toString();
+  }
+
+  private void selectProtonVersion(String protonPath) {
+    if (protonPath == null) {
+      protonVersionBox.setValue(defaultProton);
+      return;
+    }
+    ProtonVersion match =
+        protonVersionBox.getItems().stream()
+            .filter(v -> protonPath.equals(toProtonPath(v)))
+            .findFirst()
+            .orElseGet(
+                () -> {
+                  // saved before the scanner or no longer installed, keep it selectable
+                  ProtonVersion missing = new ProtonVersion(protonPath, Path.of(protonPath));
+                  protonVersionBox.getItems().add(missing);
+                  return missing;
+                });
+    protonVersionBox.setValue(match);
   }
 
   @FXML
@@ -134,10 +186,14 @@ public class AddApplicationController {
       showError("add.error.pathInvalid");
       return;
     }
+    if (!ApplicationLauncher.isRunnable(Path.of(path))) {
+      showError("add.error.notAnExecutable");
+      return;
+    }
 
     // read the form on the FX thread, the task only talks to the server
     boolean proton = needsProton(path);
-    String protonVersion = proton ? emptyToNull(protonVersionField.getText()) : null;
+    String protonVersion = proton ? toProtonPath(protonVersionBox.getValue()) : null;
     String winePrefix = proton ? emptyToNull(winePrefixField.getText()) : null;
     String launchOptions = emptyToNull(launchOptionsField.getText());
     boolean isPrivate = privateCheck.isSelected();
@@ -163,7 +219,7 @@ public class AddApplicationController {
                         new UpdateApplicationDto(name, protonVersion, launchOptions, isPrivate));
 
             specificationDao.save(
-                new ApplicationSpecificationsEntity(
+                new ApplicationSpecifications(
                     saved.id(), path, protonVersion, winePrefix, launchOptions));
 
             syncCollections(saved.id(), original != null, collections, selected);
@@ -259,7 +315,7 @@ public class AddApplicationController {
         .ifPresent(
             s -> {
               pathField.setText(s.applicationPath()); // listener shows/hides the Proton box
-              protonVersionField.setText(Objects.requireNonNullElse(s.protonVersion(), ""));
+              selectProtonVersion(s.protonVersion());
               winePrefixField.setText(Objects.requireNonNullElse(s.winePrefix(), ""));
               launchOptionsField.setText(Objects.requireNonNullElse(s.launchOptions(), ""));
             });

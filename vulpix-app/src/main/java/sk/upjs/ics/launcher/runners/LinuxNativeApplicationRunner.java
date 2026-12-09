@@ -37,6 +37,9 @@ public class LinuxNativeApplicationRunner implements IApplicationRunner {
 
     ProcessBuilder pb = new ProcessBuilder().command(applicationPath.toAbsolutePath().toString());
 
+    pb.command().addAll(_specifications.launchArgs());
+    System.out.println("Command: " + pb.command());
+
     pb.redirectErrorStream(true);
     Process process = pb.start();
 
