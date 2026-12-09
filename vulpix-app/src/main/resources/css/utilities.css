@@ -17,3 +17,9 @@
     -fx-font-size: 16px;
     -fx-font-weight: normal;
 }
+
+/* Icons used as a button/menu graphic follow the parent's text color (e.g. danger hover) */
+.button .ph-icon,
+.menu-item .ph-icon {
+    -fx-text-fill: inherit;
+}

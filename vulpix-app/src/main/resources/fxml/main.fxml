@@ -22,11 +22,15 @@
 
     <left>
         <VBox prefWidth="220" spacing="8" styleClass="sidebar">
-            <Button fx:id="allGamesButton" maxWidth="Infinity" onAction="#onShowAll" text="%main.allGames" />
+            <Button fx:id="allGamesButton" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onShowAll" text="%main.allGames">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE464;" />
+                </graphic>
+            </Button>
             <TextField fx:id="searchField" promptText="%main.search" />
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label maxWidth="Infinity" styleClass="muted" text="%main.collections" HBox.hgrow="ALWAYS" />
-                <Button onAction="#onNewCollection" styleClass="secondary" text="+">
+                <Button onAction="#onNewCollection" styleClass="secondary, ph-icon" text="&#xE3D4;">
                     <tooltip>
                         <Tooltip text="%main.newCollection" />
                     </tooltip>
@@ -34,7 +38,11 @@
             </HBox>
             <ListView fx:id="collectionsList" VBox.vgrow="ALWAYS" />
 
-            <Button onAction="#onAddGame" styleClass="secondary" prefHeight="26.0" prefWidth="242.0" text="%main.addGame" />
+            <Button onAction="#onAddGame" styleClass="secondary" prefHeight="26.0" prefWidth="242.0" text="%main.addGame">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE3D4;" />
+                </graphic>
+            </Button>
         </VBox>
     </left>
 
@@ -61,9 +69,17 @@
                     </HBox>
                 </graphic>
                 <items>
-                    <MenuItem onAction="#onShowProfile" text="%main.profile" />
+                    <MenuItem onAction="#onShowProfile" text="%main.profile">
+                        <graphic>
+                            <Label styleClass="ph-icon" text="&#xE4C2;" />
+                        </graphic>
+                    </MenuItem>
                     <SeparatorMenuItem />
-                    <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout" />
+                    <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout">
+                        <graphic>
+                            <Label styleClass="ph-icon" text="&#xE42A;" />
+                        </graphic>
+                    </MenuItem>
                 </items>
             </MenuButton>
         </HBox>
@@ -80,15 +96,27 @@
 
     <right>
         <VBox fx:id="detailPane" managed="false" prefWidth="280" spacing="10" styleClass="detail-pane" visible="false">
-            <HBox alignment="TOP_LEFT" spacing="8">
+            <HBox spacing="8">
                 <Label fx:id="detailName" maxWidth="Infinity" styleClass="title" wrapText="true" HBox.hgrow="ALWAYS" />
-                <Button onAction="#onCloseDetail" styleClass="icon-button" text="✕" />
+                <Button onAction="#onCloseDetail" styleClass="ph-icon, secondary" text="&#xe4f6;" />
             </HBox>
             <Label fx:id="detailPlayed" styleClass="muted" />
             <Label fx:id="detailAdded" styleClass="muted" />
-            <Button fx:id="playButton" maxWidth="Infinity" onAction="#onPlay" text="%main.play" />
-            <Button maxWidth="Infinity" onAction="#onEditGame" styleClass="secondary" text="%main.edit" />
-            <Button fx:id="deleteButton" maxWidth="Infinity" onAction="#onDeleteGame" styleClass="danger" text="%main.delete" />
+            <Button fx:id="playButton" maxWidth="Infinity" onAction="#onPlay" text="%main.play">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE3D0;" />
+                </graphic>
+            </Button>
+            <Button maxWidth="Infinity" onAction="#onEditGame" styleClass="secondary" text="%main.edit">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE3B4;" />
+                </graphic>
+            </Button>
+            <Button fx:id="deleteButton" maxWidth="Infinity" onAction="#onDeleteGame" styleClass="danger" text="%main.delete">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE4A6;" />
+                </graphic>
+            </Button>
         </VBox>
     </right>
 </BorderPane>

@@ -428,7 +428,10 @@ public class LibraryController {
                   setText(empty || item == null ? null : item.name());
                 }
               };
-          MenuItem delete = new MenuItem(resources.getString("main.deleteCollection"));
+          Label trashIcon = new Label("");
+          trashIcon.getStyleClass().add("ph-icon");
+          MenuItem delete = new MenuItem(resources.getString("main.deleteCollection"), trashIcon);
+          delete.getStyleClass().add("danger");
           delete.setOnAction(e -> deleteCollection(cell.getItem()));
           ContextMenu menu = new ContextMenu(delete);
 

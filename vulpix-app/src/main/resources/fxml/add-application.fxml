@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import sk.upjs.ics.common.ui.VulpixButton?>
 
 <VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="sk.upjs.ics.library.ui.AddApplicationController"
@@ -14,7 +15,11 @@
     <Label text="%add.path" styleClass="muted"/>
     <HBox spacing="8">
         <TextField fx:id="pathField" promptText="%add.path.prompt" HBox.hgrow="ALWAYS"/>
-        <Button text="%add.browse" styleClass="secondary" onAction="#onBrowseExe"/>
+        <Button text="%add.browse" styleClass="secondary" onAction="#onBrowseExe">
+            <graphic>
+                <Label styleClass="ph-icon" text="&#xE256;" />
+            </graphic>
+        </Button>
     </HBox>
 
     <VBox fx:id="protonBox" spacing="10">
@@ -24,7 +29,11 @@
         <Label text="%add.winePrefix" styleClass="muted"/>
         <HBox spacing="8">
             <TextField fx:id="winePrefixField" promptText="%add.winePrefix.prompt" HBox.hgrow="ALWAYS"/>
-            <Button text="%add.browse" styleClass="secondary" onAction="#onBrowsePrefix"/>
+            <Button text="%add.browse" styleClass="secondary" onAction="#onBrowsePrefix">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE256;" />
+                </graphic>
+            </Button>
         </HBox>
     </VBox>
 
@@ -44,15 +53,9 @@
                 styleClass="secondary"
                 onAction="#onCancel"/>
 
-        <Button fx:id="saveButton"
-                text="%add.save"
-                defaultButton="true"
-                onAction="#onSave"/>
-
-        <Button fx:id="editButton"
-                text="%add.save"
-                visible="false"
-                managed="false"
-                onAction="#onSave"/>
+        <VulpixButton fx:id="saveButton"
+                      text="%add.save"
+                      defaultButton="true"
+                      onAction="#onSave"/>
     </HBox>
 </VBox>

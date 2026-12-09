@@ -4,10 +4,12 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.ResourceBundle;
 import java.util.UUID;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
@@ -20,6 +22,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.auth.SessionStore;
 import sk.upjs.ics.collection.dao.CollectionDao;
+import sk.upjs.ics.common.ui.VulpixButton;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.application.CreateApplicationDto;
 import sk.upjs.ics.dto.application.UpdateApplicationDto;
@@ -42,8 +45,6 @@ public class AddApplicationController {
   private final ApplicationService applicationService;
   private final ApplicationSpecificationsDao specificationDao;
 
-  @FXML private Button editButton;
-
   @FXML private ResourceBundle resources;
   @FXML private TextField nameField;
   @FXML private TextField pathField;
@@ -55,7 +56,7 @@ public class AddApplicationController {
   @FXML private CheckBox privateCheck;
   @FXML private Label errorLabel;
   @FXML private Label titleLabel;
-  @FXML private Button saveButton;
+  @FXML private VulpixButton saveButton;
 
   private ApplicationDto editing;
 
@@ -134,50 +135,73 @@ public class AddApplicationController {
       return;
     }
 
-    try {
-      saveButton.setDisable(true);
-      saveApplication(name, path);
-    } catch (RuntimeException e) {
-      saveButton.setDisable(false);
-      errorLabel.setText(ApiErrorMessages.message(e, resources));
-      errorLabel.setVisible(true);
-      errorLabel.setManaged(true);
-      return;
-    }
-    saveButton.setDisable(false);
-    onSaved.run();
-    close();
-  }
-
-  private void saveApplication(String name, String path) {
+    // read the form on the FX thread, the task only talks to the server
     boolean proton = needsProton(path);
     String protonVersion = proton ? emptyToNull(protonVersionField.getText()) : null;
+    String winePrefix = proton ? emptyToNull(winePrefixField.getText()) : null;
     String launchOptions = emptyToNull(launchOptionsField.getText());
+    boolean isPrivate = privateCheck.isSelected();
+    ApplicationDto original = editing;
+    List<CollectionDto> collections = new ArrayList<>(collectionsList.getItems());
+    List<CollectionDto> selected =
+        new ArrayList<>(collectionsList.getSelectionModel().getSelectedItems());
 
-    ApplicationDto saved =
-        editing == null
-            ? applicationService.create(
-                new CreateApplicationDto(name, protonVersion, launchOptions))
-            : applicationService.update(
-                editing.id(),
-                new UpdateApplicationDto(
-                    name, protonVersion, launchOptions, privateCheck.isSelected()));
+    errorLabel.setVisible(false);
+    errorLabel.setManaged(false);
+    saveButton.setLoading(true);
 
-    specificationDao.save(
-        new ApplicationSpecificationsEntity(
-            saved.id(),
-            path,
-            protonVersion,
-            proton ? emptyToNull(winePrefixField.getText()) : null,
-            launchOptions));
+    Task<Void> task =
+        new Task<>() {
+          @Override
+          protected Void call() {
+            ApplicationDto saved =
+                original == null
+                    ? applicationService.create(
+                        new CreateApplicationDto(name, protonVersion, launchOptions))
+                    : applicationService.update(
+                        original.id(),
+                        new UpdateApplicationDto(name, protonVersion, launchOptions, isPrivate));
 
-    // add to newly selected collections, remove from deselected ones
-    List<CollectionDto> selected = collectionsList.getSelectionModel().getSelectedItems();
-    for (CollectionDto c : collectionsList.getItems()) {
-      boolean wasIn = editing != null && isInCollection(c, saved.id());
+            specificationDao.save(
+                new ApplicationSpecificationsEntity(
+                    saved.id(), path, protonVersion, winePrefix, launchOptions));
+
+            syncCollections(saved.id(), original != null, collections, selected);
+            return null;
+          }
+        };
+
+    task.setOnSucceeded(
+        e -> {
+          saveButton.setLoading(false);
+          onSaved.run();
+          close();
+        });
+
+    task.setOnFailed(
+        e -> {
+          saveButton.setLoading(false);
+          errorLabel.setText(ApiErrorMessages.message(task.getException(), resources));
+          errorLabel.setVisible(true);
+          errorLabel.setManaged(true);
+        });
+
+    Thread thread = new Thread(task, "save-application");
+    thread.setDaemon(true);
+    thread.start();
+  }
+
+  // add to newly selected collections, remove from deselected ones
+  private void syncCollections(
+      UUID applicationId,
+      boolean editing,
+      List<CollectionDto> collections,
+      List<CollectionDto> selected) {
+    for (CollectionDto c : collections) {
+      boolean wasIn = editing && isInCollection(c, applicationId);
       boolean isIn = selected.contains(c);
-      if (isIn && !wasIn) collectionDao.addApplication(c.id(), saved.id());
-      if (!isIn && wasIn) collectionDao.removeApplication(c.id(), saved.id());
+      if (isIn && !wasIn) collectionDao.addApplication(c.id(), applicationId);
+      if (!isIn && wasIn) collectionDao.removeApplication(c.id(), applicationId);
     }
   }
 

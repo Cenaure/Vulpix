@@ -53,8 +53,8 @@
 .button.danger {
     -fx-background-color: transparent;
     -fx-border-color: -danger;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
     -fx-text-fill: -danger;
     -fx-font-weight: normal;
 }
