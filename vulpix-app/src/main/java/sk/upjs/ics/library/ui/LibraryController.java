@@ -275,6 +275,11 @@ public class LibraryController {
   }
 
   @FXML
+  private void onShowFriends() {
+    router.toFriends();
+  }
+
+  @FXML
   private void onLogout() {
     authService.logout();
     router.toLogin();

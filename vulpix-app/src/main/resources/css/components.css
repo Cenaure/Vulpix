@@ -289,3 +289,13 @@
     -fx-font-size: 22px;
     -fx-font-weight: bold;
 }
+
+.friends-column {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-padding: 16;
+}
+
+.success {
+    -fx-text-fill: -accent;
+}

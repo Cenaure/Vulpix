@@ -75,6 +75,7 @@
                             <Label styleClass="ph-icon" text="&#xE4C2;" />
                         </graphic>
                     </MenuItem>
+                    <MenuItem onAction="#onShowFriends" text="%main.friends" />
                     <SeparatorMenuItem />
                     <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout">
                         <graphic>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="700" prefWidth="1100" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.friends.ui.FriendsController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+            <Button onAction="#onBack" styleClass="secondary" text="%friends.back" />
+            <Label styleClass="title" text="%friends.title" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="16" styleClass="dialog-root">
+            <!-- Friends -->
+            <VBox spacing="10" styleClass="friends-column" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label styleClass="user-name" text="%friends.title" />
+                    <Label fx:id="friendsCountLabel" styleClass="muted" />
+                </HBox>
+                <TextField fx:id="filterField" promptText="%friends.filter" />
+                <ListView fx:id="friendsList" VBox.vgrow="ALWAYS" />
+            </VBox>
+
+            <!-- Add + incoming -->
+            <VBox minWidth="320" prefWidth="380" spacing="10" styleClass="friends-column" HBox.hgrow="SOMETIMES">
+                <Label styleClass="user-name" text="%friends.add" />
+                <HBox spacing="8">
+                    <TextField fx:id="usernameField" onAction="#onSendRequest" promptText="%friends.addPrompt" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="sendButton" onAction="#onSendRequest" text="%friends.send" />
+                </HBox>
+                <Label fx:id="sentLabel" managed="false" styleClass="success" visible="false" wrapText="true" />
+
+                <Separator />
+
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label styleClass="user-name" text="%friends.incoming" />
+                    <Label fx:id="incomingCountLabel" styleClass="muted" />
+                </HBox>
+                <ListView fx:id="incomingList" VBox.vgrow="ALWAYS" />
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

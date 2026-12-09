@@ -29,6 +29,10 @@ public class Router {
     openProtected(Scene.PROFILE, stage);
   }
 
+  public void toFriends() {
+    openProtected(Scene.FRIENDS, stage);
+  }
+
   public void openAddApplication(Runnable onSaved) {
     AddApplicationController c =
         openProtected(Scene.ADD_APPLICATION, openDialog(Scene.ADD_APPLICATION.title()));
