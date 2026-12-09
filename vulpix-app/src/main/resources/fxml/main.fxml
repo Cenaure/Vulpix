@@ -63,7 +63,10 @@
                 <items>
                     <MenuItem onAction="#onShowProfile" text="%main.profile" />
                     <SeparatorMenuItem />
+                    <MenuItem onAction="#onShowFriends" text="%main.friends"/>
+                    <SeparatorMenuItem />
                     <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout" />
+
                 </items>
             </MenuButton>
         </HBox>

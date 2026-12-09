@@ -1,4 +1,4 @@
-package sk.upjs.ics.friends;
+package sk.upjs.ics.friends.service;
 
 import java.util.List;
 import java.util.UUID;
