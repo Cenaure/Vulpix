@@ -61,6 +61,9 @@ public class LibraryController {
   @FXML private FlowPane gamesPane;
   @FXML private Label emptyLabel;
   @FXML private VBox detailPane;
+  @FXML private StackPane detailHero;
+  @FXML private ImageView detailBackground;
+  @FXML private ImageView detailIcon;
   @FXML private Label detailName;
   @FXML private Label detailPlayed;
   @FXML private Label detailAdded;
@@ -81,6 +84,7 @@ public class LibraryController {
     UserProfileDto profile = sessionStore.requireUserProfile();
 
     setUpCollectionsList();
+    setUpDetailHero();
     reloadCollections();
 
     collectionsList
@@ -209,6 +213,8 @@ public class LibraryController {
     if (!visible) {
       return;
     }
+    detailBackground.setImage(mediaImage(app.backgroundImage()));
+    detailIcon.setImage(mediaImage(app.iconImg()));
     detailName.setText(app.name());
     detailPlayed.setText(formatPlayed(app.playedSeconds()));
     String addedDate =

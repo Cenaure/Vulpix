@@ -113,9 +113,21 @@
 
 .detail-pane {
     -fx-background-color: -surface;
-    -fx-padding: 16;
     -fx-border-color: -border;
     -fx-border-width: 0 0 0 1;
+}
+
+.detail-body {
+    -fx-padding: 16;
+}
+
+/* fallback */
+.detail-hero {
+    -fx-background-color: linear-gradient(to bottom right, -accent, -surface-hover);
+}
+
+.detail-hero-shade {
+    -fx-background-color: linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
 }
 
 .games-pane {
@@ -161,28 +173,6 @@
 .cover-letter {
     -fx-font-size: 56px;
     -fx-font-weight: bold;
-    -fx-text-fill: white;
-}
-
-.list-view {
-    -fx-background-color: -surface;
-    -fx-background-insets: 0;
-    -fx-background-radius: 4;
-    -fx-border-radius: 4;
-}
-
-.list-cell {
-    -fx-background-color: transparent;
-    -fx-text-fill: -fg;
-    -fx-padding: 8 10;
-}
-
-.list-cell:filled:hover {
-    -fx-background-color: -surface-hover;
-}
-
-.list-cell:filled:selected {
-    -fx-background-color: -accent;
     -fx-text-fill: white;
 }
 
