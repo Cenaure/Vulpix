@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="700" prefWidth="1100" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.chat.ui.ChatController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+            <Button onAction="#onBack" styleClass="secondary" text="%chat.back" />
+            <HBox fx:id="friendHeader" alignment="CENTER_LEFT" spacing="10" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />
+        </HBox>
+    </top>
+
+    <center>
+        <VBox styleClass="dialog-root">
+            <VBox spacing="10" styleClass="friends-column" VBox.vgrow="ALWAYS">
+                <Button fx:id="olderButton" managed="false" onAction="#onLoadOlder" styleClass="secondary, small" text="%chat.loadOlder" visible="false" />
+                <ListView fx:id="messagesList" styleClass="flat, chat-list" VBox.vgrow="ALWAYS" />
+                <HBox spacing="8">
+                    <TextField fx:id="inputField" onAction="#onSend" promptText="%chat.inputPrompt" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="sendButton" onAction="#onSend" text="%chat.send" />
+                </HBox>
+            </VBox>
+        </VBox>
+    </center>
+</BorderPane>

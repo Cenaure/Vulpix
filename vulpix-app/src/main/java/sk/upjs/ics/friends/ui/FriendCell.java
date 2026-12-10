@@ -20,10 +20,13 @@ public class FriendCell extends ListCell<UserDto> {
   private final ResourceBundle resources;
   private final Consumer<UserDto> onRemove;
   private final DateTimeFormatter fmt;
+  private final Consumer<UserDto> onMessage;
 
-  public FriendCell(ResourceBundle resources, Consumer<UserDto> onRemove) {
+  public FriendCell(
+      ResourceBundle resources, Consumer<UserDto> onMessage, Consumer<UserDto> onRemove) {
     this.resources = resources;
     this.onRemove = onRemove;
+    this.onMessage = onMessage;
     this.fmt =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
             .withLocale(resources.getLocale())
@@ -44,6 +47,10 @@ public class FriendCell extends ListCell<UserDto> {
     Label lastSeen = new Label(lastSeen(friend));
     lastSeen.getStyleClass().add("muted");
 
+    Button message = new Button(resources.getString("friends.message"));
+    message.getStyleClass().add("small");
+    message.setOnAction(e -> onMessage.accept(friend));
+
     Button remove = new Button(resources.getString("friends.remove"));
     remove.getStyleClass().addAll("danger", "small");
     remove.setOnAction(e -> onRemove.accept(friend));
@@ -57,6 +64,7 @@ public class FriendCell extends ListCell<UserDto> {
             new Avatar(friend.username(), friend.avatarImg(), 32),
             new VBox(2, name, lastSeen),
             spacer,
+            message,
             remove);
     row.setAlignment(Pos.CENTER_LEFT);
     setGraphic(row);
