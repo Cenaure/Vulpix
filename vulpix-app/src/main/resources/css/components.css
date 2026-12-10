@@ -299,3 +299,22 @@
 .success {
     -fx-text-fill: -accent;
 }
+.list-view.chat-list .list-cell,
+.list-view.chat-list .list-cell:filled:hover,
+.list-view.chat-list .list-cell:filled:selected,
+.list-view.chat-list .list-cell:filled:selected:hover {
+    -fx-background-color: transparent;
+    -fx-padding: 3 6;
+}
+
+.message-bubble {
+    -fx-background-color: -surface-hover;
+    -fx-background-radius: 12;
+    -fx-padding: 8 12;
+    -fx-text-fill: -fg;
+}
+
+.message-bubble.mine {
+    -fx-background-color: -accent;
+    -fx-text-fill: white;
+}
