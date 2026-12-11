@@ -1,5 +1,9 @@
 package sk.upjs.ics.util;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +23,10 @@ public class Router {
   private final SessionStore sessionStore;
   private final FxmlLoader loader;
 
+  private final Map<UUID, Stage> chatWindows = new HashMap<>();
+
   public void toLogin() {
+    new ArrayList<>(chatWindows.values()).forEach(Stage::close);
     loader.open(Scene.LOGIN, stage);
   }
 
@@ -29,13 +36,6 @@ public class Router {
 
   public void toProfile() {
     openProtected(Scene.PROFILE, stage);
-  }
-
-  public void toChat(UserDto friend) {
-    ChatController c = openProtected(Scene.CHAT, stage);
-    if (c != null) {
-      c.open(friend);
-    }
   }
 
   public void toFriends() {
@@ -77,5 +77,27 @@ public class Router {
 
   public void openSettings() {
     openProtected(Scene.SETTINGS, openDialog(Scene.SETTINGS.title()));
+  }
+
+  public void openChat(UserDto friend) {
+    Stage existing = chatWindows.get(friend.id());
+    if (existing != null) {
+      existing.toFront();
+      existing.requestFocus();
+      return;
+    }
+
+    Stage window = new Stage();
+    window.initOwner(stage);
+    window.setTitle(friend.username());
+    window.setMinWidth(360);
+    window.setMinHeight(420);
+
+    ChatController c = openProtected(Scene.CHAT, window);
+    if (c == null) return;
+
+    chatWindows.put(friend.id(), window);
+    window.setOnHidden(e -> chatWindows.remove(friend.id()));
+    c.open(friend);
   }
 }
