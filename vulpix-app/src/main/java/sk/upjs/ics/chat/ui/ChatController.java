@@ -9,18 +9,16 @@ import java.util.UUID;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
-import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import javafx.util.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Scope;
@@ -30,7 +28,6 @@ import sk.upjs.ics.common.ui.Avatar;
 import sk.upjs.ics.dto.chat.MessageDto;
 import sk.upjs.ics.dto.user.UserDto;
 import sk.upjs.ics.util.FxTasks;
-import sk.upjs.ics.util.Router;
 import sk.upjs.ics.util.http.ApiErrorMessages;
 
 @Component
@@ -40,8 +37,6 @@ public class ChatController {
   private static final Duration POLL_INTERVAL = Duration.seconds(3);
 
   private final ChatService chatService;
-  private final Router router;
-  private final Stage stage;
 
   @FXML private ResourceBundle resources;
   @FXML private HBox friendHeader;
@@ -54,11 +49,6 @@ public class ChatController {
   private final ObservableList<MessageDto> messages = FXCollections.observableArrayList();
   private final Set<UUID> knownIds = new HashSet<>();
   private final Timeline poller = new Timeline(new KeyFrame(POLL_INTERVAL, e -> poll()));
-
-  private final ChangeListener<Scene> sceneListener =
-      (obs, old, now) -> {
-        if (now != messagesList.getScene()) stop();
-      };
 
   private UserDto friend;
   private boolean polling;
@@ -93,7 +83,10 @@ public class ChatController {
         },
         this::showError);
 
-    stage.sceneProperty().addListener(sceneListener);
+    messagesList
+        .getScene()
+        .getWindow()
+        .addEventHandler(WindowEvent.WINDOW_HIDDEN, e -> poller.stop());
     poller.play();
   }
 
@@ -175,17 +168,6 @@ public class ChatController {
 
   private void updateSendButton() {
     sendButton.setDisable(sending || !ChatService.canSend(inputField.getText()));
-  }
-
-  @FXML
-  private void onBack() {
-    stop();
-    router.toFriends();
-  }
-
-  private void stop() {
-    poller.stop();
-    stage.sceneProperty().removeListener(sceneListener);
   }
 
   private void scrollToBottom() {

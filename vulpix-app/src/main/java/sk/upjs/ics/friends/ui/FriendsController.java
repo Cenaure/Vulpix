@@ -46,7 +46,7 @@ public class FriendsController {
 
     friendsList.setItems(filtered);
     friendsList.setPlaceholder(new Label(resources.getString("friends.empty")));
-    friendsList.setCellFactory(lv -> new FriendCell(resources, router::toChat, this::onRemove));
+    friendsList.setCellFactory(lv -> new FriendCell(resources, router::openChat, this::onRemove));
 
     incomingList.setPlaceholder(new Label(resources.getString("friends.noRequests")));
     incomingList.setCellFactory(
