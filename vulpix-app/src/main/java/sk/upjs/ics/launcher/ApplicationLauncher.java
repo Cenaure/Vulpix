@@ -23,7 +23,6 @@ public class ApplicationLauncher {
       case RunnerKind.LINUX_NATIVE -> new LinuxNativeApplicationRunner(specifications);
       case RunnerKind.LINUX_PROTON -> new LinuxProtonApplicationRunner(specifications);
       case RunnerKind.WINDOWS_NATIVE -> new WindowsApplicationRunner(specifications);
-      default -> null;
     };
   }
 
