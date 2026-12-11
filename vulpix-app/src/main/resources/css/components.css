@@ -318,3 +318,7 @@
     -fx-background-color: -accent;
     -fx-text-fill: white;
 }
+.playing-now {
+    -fx-text-fill: -accent;
+    -fx-font-weight: bold;
+}

@@ -6,9 +6,13 @@ import java.time.format.FormatStyle;
 import java.util.ResourceBundle;
 import java.util.function.Consumer;
 import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -21,16 +25,34 @@ public class FriendCell extends ListCell<UserDto> {
   private final Consumer<UserDto> onRemove;
   private final DateTimeFormatter fmt;
   private final Consumer<UserDto> onMessage;
+  private final Consumer<UserDto> onProfile;
 
   public FriendCell(
-      ResourceBundle resources, Consumer<UserDto> onMessage, Consumer<UserDto> onRemove) {
+      ResourceBundle resources,
+      Consumer<UserDto> onProfile,
+      Consumer<UserDto> onMessage,
+      Consumer<UserDto> onRemove) {
     this.resources = resources;
     this.onRemove = onRemove;
     this.onMessage = onMessage;
+    this.onProfile = onProfile;
     this.fmt =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
             .withLocale(resources.getLocale())
             .withZone(ZoneId.systemDefault());
+    setOnMouseClicked(
+        e -> {
+          if (e.getButton() != MouseButton.PRIMARY || isEmpty() || getItem() == null) return;
+          if (isInsideButton(e.getPickResult().getIntersectedNode())) return;
+          onProfile.accept(getItem());
+        });
+  }
+
+  private static boolean isInsideButton(Node node) {
+    for (Node n = node; n != null; n = n.getParent()) {
+      if (n instanceof ButtonBase) return true;
+    }
+    return false;
   }
 
   @Override
@@ -67,6 +89,9 @@ public class FriendCell extends ListCell<UserDto> {
             message,
             remove);
     row.setAlignment(Pos.CENTER_LEFT);
+    row.setCursor(Cursor.HAND);
+    message.setCursor(Cursor.DEFAULT);
+    remove.setCursor(Cursor.DEFAULT);
     setGraphic(row);
   }
 

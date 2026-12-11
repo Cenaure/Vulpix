@@ -3,7 +3,6 @@ package sk.upjs.ics.util;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +12,7 @@ import sk.upjs.ics.chat.ui.ChatController;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.user.UserDto;
 import sk.upjs.ics.library.ui.AddApplicationController;
+import sk.upjs.ics.profile.ui.FriendProfileController;
 import sk.upjs.ics.util.fxml.FxmlLoader;
 import sk.upjs.ics.util.fxml.Scene;
 
@@ -23,10 +23,10 @@ public class Router {
   private final SessionStore sessionStore;
   private final FxmlLoader loader;
 
-  private final Map<UUID, Stage> chatWindows = new HashMap<>();
+  private final Map<String, Stage> friendWindows = new HashMap<>();
 
   public void toLogin() {
-    new ArrayList<>(chatWindows.values()).forEach(Stage::close);
+    new ArrayList<>(friendWindows.values()).forEach(Stage::close);
     loader.open(Scene.LOGIN, stage);
   }
 
@@ -80,11 +80,22 @@ public class Router {
   }
 
   public void openChat(UserDto friend) {
-    Stage existing = chatWindows.get(friend.id());
+    ChatController c = openFriendWindow(Scene.CHAT, friend);
+    if (c != null) c.open(friend);
+  }
+
+  public void openFriendProfile(UserDto friend) {
+    FriendProfileController c = openFriendWindow(Scene.FRIEND_PROFILE, friend);
+    if (c != null) c.open(friend);
+  }
+
+  private <T> T openFriendWindow(Scene scene, UserDto friend) {
+    String key = scene.name() + ":" + friend.id();
+    Stage existing = friendWindows.get(key);
     if (existing != null) {
       existing.toFront();
       existing.requestFocus();
-      return;
+      return null;
     }
 
     Stage window = new Stage();
@@ -93,11 +104,11 @@ public class Router {
     window.setMinWidth(360);
     window.setMinHeight(420);
 
-    ChatController c = openProtected(Scene.CHAT, window);
-    if (c == null) return;
+    T controller = openProtected(scene, window);
+    if (controller == null) return null;
 
-    chatWindows.put(friend.id(), window);
-    window.setOnHidden(e -> chatWindows.remove(friend.id()));
-    c.open(friend);
+    friendWindows.put(key, window);
+    window.setOnHidden(e -> friendWindows.remove(key));
+    return controller;
   }
 }
