@@ -46,6 +46,8 @@ public class FxmlLoader {
               Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/combo-box.css"))
                   .toExternalForm(),
               Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/field.css"))
+                  .toExternalForm(),
+              Objects.requireNonNull(FxmlLoader.class.getResource("/css/components/table-view.css"))
                   .toExternalForm());
 
       scene.getStylesheets().addAll(stylesheets);

@@ -103,6 +103,19 @@ public class UserRepository {
         .update();
   }
 
+  public void updateLastSeen(UUID id) {
+    jdbc.sql(
+            """
+            UPDATE users
+            SET last_seen_at = now()
+            WHERE id = :id
+              AND deactivated_at IS NULL
+              AND (last_seen_at IS NULL OR last_seen_at < now() - INTERVAL '1 minute')
+            """)
+        .param("id", id)
+        .update();
+  }
+
   public Optional<User> updateAvatar(UUID id, UUID newAvatarUUID) {
     return jdbc.sql(
             """

@@ -9,11 +9,10 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="700" prefWidth="1100" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.chat.ui.ChatController">
+<BorderPane prefHeight="640" prefWidth="480" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.chat.ui.ChatController">
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
-            <Button onAction="#onBack" styleClass="secondary" text="%chat.back" />
             <HBox fx:id="friendHeader" alignment="CENTER_LEFT" spacing="10" />
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />

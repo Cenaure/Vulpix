@@ -78,6 +78,10 @@ public class UserService {
     this.userRepository.updateLastLoginDate(id);
   }
 
+  public void updateLastSeen(UUID id) {
+    this.userRepository.updateLastSeen(id);
+  }
+
   // endregion: # Modify
 
   public Integer count() {
