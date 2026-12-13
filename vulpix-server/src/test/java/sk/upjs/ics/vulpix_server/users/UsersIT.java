@@ -2,6 +2,7 @@ package sk.upjs.ics.vulpix_server.users;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,8 @@ import sk.upjs.ics.dto.user.UserDto;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.vulpix_server.ITTestConfiguration;
 import sk.upjs.ics.vulpix_server.modules.users.UserJsonDataLoader;
+import sk.upjs.ics.vulpix_server.modules.users.UserRepository;
+import sk.upjs.ics.vulpix_server.modules.users.entities.User;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
@@ -29,6 +32,7 @@ public class UsersIT {
 
   @Autowired private JdbcClient jdbc;
   @Autowired private UserJsonDataLoader seedLoader;
+  @Autowired private UserRepository userRepository;
 
   @BeforeEach
   void resetDatabase() {
@@ -117,6 +121,26 @@ public class UsersIT {
   @Test
   void deactivateWithoutAuthHeader() {
     this.client.post().uri("/api/users/deactivate").exchange().expectStatus().isUnauthorized();
+  }
+
+  @Test
+  void updateAvatarStoresImageId() {
+    User user = this.userRepository.findByEmail("e2e-test1@test.test").orElseThrow();
+    UUID avatarId = UUID.randomUUID();
+
+    User updated = this.userRepository.updateAvatar(user.id(), avatarId).orElseThrow();
+
+    assertThat(updated.avatarImg()).isEqualTo(avatarId);
+    assertThat(this.userRepository.findById(user.id()).orElseThrow().avatarImg())
+        .isEqualTo(avatarId);
+  }
+
+  @Test
+  void updateAvatarOfDeactivatedUser() {
+    User user = this.userRepository.findByEmail("e2e-test1@test.test").orElseThrow();
+    this.userRepository.deactivate(user.id());
+
+    assertThat(this.userRepository.updateAvatar(user.id(), UUID.randomUUID())).isEmpty();
   }
 
   private TokenPair signIn(String email, String password) {

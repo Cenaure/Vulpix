@@ -15,13 +15,16 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import sk.upjs.ics.dto.auth.GetUserSessionsDto;
 import sk.upjs.ics.dto.auth.RefreshDto;
+import sk.upjs.ics.dto.auth.SessionDto;
 import sk.upjs.ics.dto.auth.SignInDto;
 import sk.upjs.ics.dto.auth.SignUpDto;
 import sk.upjs.ics.dto.auth.TokenPair;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.vulpix_server.ITTestConfiguration;
+import sk.upjs.ics.vulpix_server.modules.auth.SessionRepository;
 import sk.upjs.ics.vulpix_server.modules.auth.SessionService;
 import sk.upjs.ics.vulpix_server.modules.users.UserJsonDataLoader;
 import sk.upjs.ics.vulpix_server.modules.users.UserRepository;
@@ -37,6 +40,7 @@ public class AuthIT {
 
   @Autowired private UserRepository userRepository;
   @Autowired private SessionService sessionService;
+  @Autowired private SessionRepository sessionRepository;
 
   @Autowired private RestTestClient client;
 
@@ -319,6 +323,57 @@ public class AuthIT {
 
     assertRefreshRejected(firstPair.refreshToken());
     assertRefreshRejected(secondPair.refreshToken());
+  }
+
+  @Test
+  void mySessionsListsOnlyActiveSessions() {
+    TokenPair android = signIn("android");
+    TokenPair desktop = signIn("desktop");
+
+    this.client
+        .post()
+        .uri("/api/auth/logout")
+        .headers(headers -> headers.setBearerAuth(android.accessToken()))
+        .exchange()
+        .expectStatus()
+        .isNoContent();
+
+    GetUserSessionsDto response =
+        this.client
+            .get()
+            .uri("/api/auth/my-sessions")
+            .headers(headers -> headers.setBearerAuth(desktop.accessToken()))
+            .exchange()
+            .expectStatus()
+            .isOk()
+            .expectBody(GetUserSessionsDto.class)
+            .returnResult()
+            .getResponseBody();
+
+    assertThat(response).isNotNull();
+    assertThat(response.sessions()).extracting(SessionDto::deviceInfo).containsExactly("desktop");
+  }
+
+  @Test
+  void deleteExpiredRemovesOnlyExpiredSessions() {
+    signIn("expired");
+    TokenPair active = signIn("active");
+
+    // Backdate one session so its refresh token expired a day ago
+    jdbc.sql(
+            """
+            UPDATE sessions
+            SET created_at = now() - INTERVAL '2 days',
+                expires_at = now() - INTERVAL '1 day'
+            WHERE device_info = 'expired'
+            """)
+        .update();
+
+    assertThat(this.sessionRepository.deleteExpired().intValue()).isEqualTo(1);
+
+    assertThat(jdbc.sql("SELECT device_info FROM sessions").query(String.class).list())
+        .containsExactly("active");
+    refresh(active.refreshToken());
   }
 
   private TokenPair refresh(String refreshToken) {

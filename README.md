@@ -8,4 +8,19 @@ Expected entities: Application, Collection (application folder), User, Session (
 Windows: login, user profile, user’s friends, user’s games,
 chat with user, main comprehensive o
 
-Translated with DeepL.com (free version)
+| črta                   | požadované body | zdôvodnenie, ak nie je zrejmé                                                                                        |
+|------------------------|-----------------|----------------------------------------------------------------------------------------------------------------------|
+| entity                 | 6               | users, sessions, applications, collections, play_sessions, friendships, chats, messages                              |
+| okná                   | 9               | Login, Library (complex), Profile, Friends, Add/edit application, settings, chat (complex), friend profile (complex) |
+| SQL                    | 4               | JdbcClient + PostgreSQL                                                                                              |
+| NoSQL                  | 0               |                                                                                                                      |
+| DAO                    | 2               |                                                                                                                      |
+| Factory                | 1               | ApplicationLauncher                                                                                                  |
+| REST DAO               | 2               |                                                                                                                      |
+| unit testy             | 5               | + ChatService, FriendshipService, ApplicationService, FriendProfileService                                           |
+| prispôsobivý layout    | 1               |                                                                                                                      |
+| netradičná technológia | 2               | jjwt                                                                                                                 |
+| dizajn                 | 2               |                                                                                                                      |
+| viacjazyčnosť          | 1               |                                                                                                                      |
+| kreativita             | 2               | Multiplatformový launcher                                                                                            |
+| spolu                  | 37              |                                                                                                                      |
