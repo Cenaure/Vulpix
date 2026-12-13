@@ -14,7 +14,11 @@
 
     <top>
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
-            <Button onAction="#onBack" styleClass="secondary" text="%friends.back" />
+            <Button onAction="#onBack" styleClass="secondary" text="%friends.back">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE058;" />
+                </graphic>
+            </Button>
             <Label styleClass="title" text="%friends.title" />
             <Region HBox.hgrow="ALWAYS" />
             <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />
