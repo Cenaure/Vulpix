@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.collection.*;
@@ -14,7 +14,7 @@ import sk.upjs.ics.util.http.Http;
 
 @Component
 @RequiredArgsConstructor
-@Profile("!demo")
+@Primary
 public class RestCollectionDao implements CollectionDao {
   private final Http http;
 

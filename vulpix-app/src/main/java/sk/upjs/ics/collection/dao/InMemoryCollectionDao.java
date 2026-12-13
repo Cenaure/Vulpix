@@ -10,14 +10,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
 import sk.upjs.ics.library.service.ApplicationService;
 
 @Component
-@Profile("demo")
 public class InMemoryCollectionDao implements CollectionDao {
   private final ApplicationService applicationService;
 
