@@ -1,5 +1,6 @@
 package sk.upjs.ics.play.service;
 
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.UUID;
 import java.util.concurrent.Executors;
@@ -15,6 +16,8 @@ import org.springframework.stereotype.Component;
 import sk.upjs.ics.exceptions.ApiExceptionCodes;
 import sk.upjs.ics.launcher.ApplicationLauncher;
 import sk.upjs.ics.launcher.ApplicationSpecifications;
+import sk.upjs.ics.launcher.runners.RunnerException;
+import sk.upjs.ics.launcher.runners.RunnerExceptionCodes;
 import sk.upjs.ics.launcher.runners.RunnerSpecifications;
 import sk.upjs.ics.play.dao.PlaySessionDao;
 import sk.upjs.ics.util.http.ApiException;
@@ -69,7 +72,7 @@ public class PlaySessionService {
 
             try {
               appLauncher.runApplication(
-                  Path.of(s.applicationPath()),
+                  applicationPath(s),
                   this::updateMessage,
                   new RunnerSpecifications(s.protonVersion(), s.winePrefix(), s.launchOptions()));
             } finally {
@@ -89,6 +92,15 @@ public class PlaySessionService {
     Thread t = new Thread(task, "game");
     t.setDaemon(true);
     t.start();
+  }
+
+  private static Path applicationPath(ApplicationSpecifications s) {
+    try {
+      return Path.of(s.applicationPath());
+    } catch (NullPointerException | InvalidPathException e) {
+      throw new RunnerException(
+          RunnerExceptionCodes.APPLICATION_PATH_INVALID, e, s.applicationPath());
+    }
   }
 
   private void done(Throwable error) {

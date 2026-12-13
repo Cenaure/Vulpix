@@ -24,9 +24,15 @@ public class LinuxProtonApplicationRunner implements IApplicationRunner {
     if (!Files.exists(applicationPath))
       throw new RunnerException(RunnerExceptionCodes.APPLICATION_PATH_INVALID, applicationPath);
 
-    System.out.println("Windows executable");
+    String protonPath = this._specifications.protonPath();
+    // a bare version name ("GE-Proton") is resolved by umu itself, only real paths can be checked
+    if (protonPath != null && protonPath.contains("/") && !Files.isDirectory(Path.of(protonPath)))
+      throw new RunnerException(RunnerExceptionCodes.PROTON_NOT_FOUND, protonPath);
+
     int exitCode = this.umuRun(applicationPath, Path.of("./umu-run.log"), logConsumer);
     System.out.println("Exit code: " + exitCode);
+    if (exitCode != 0)
+      throw new RunnerException(RunnerExceptionCodes.APPLICATION_EXITED_WITH_ERROR, exitCode);
   }
 
   /**
@@ -47,13 +53,19 @@ public class LinuxProtonApplicationRunner implements IApplicationRunner {
     System.out.println("Command: " + pb.command());
 
     pb.redirectErrorStream(true);
-    Process process = pb.start();
+    Process process;
+    try {
+      process = pb.start();
+    } catch (IOException e) {
+      // the only program started here is umu-run, so it is missing from PATH
+      throw new RunnerException(RunnerExceptionCodes.UMU_NOT_INSTALLED, e);
+    }
 
     try (BufferedReader bufferedReader =
-        new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-      BufferedWriter logFile =
-          Files.newBufferedWriter(logPath, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-
+            new BufferedReader(new InputStreamReader(process.getInputStream()));
+        BufferedWriter logFile =
+            Files.newBufferedWriter(
+                logPath, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
       String line;
       while ((line = bufferedReader.readLine()) != null) {
         System.out.println(line);
@@ -61,8 +73,6 @@ public class LinuxProtonApplicationRunner implements IApplicationRunner {
         logFile.newLine();
         logConsumer.accept(line);
       }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
     }
 
     // returns exit code

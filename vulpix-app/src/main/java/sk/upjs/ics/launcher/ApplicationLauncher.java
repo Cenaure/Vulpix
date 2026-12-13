@@ -12,6 +12,8 @@ public class ApplicationLauncher {
 
   public static IApplicationRunner retrieveRunner(
       Path forApplication, RunnerSpecifications specifications) {
+    if (Os.current() == Os.OTHER) throw new RunnerException(RunnerExceptionCodes.UNSUPPORTED_OS);
+
     RunnerKind kind =
         Os.current() == Os.LINUX
             ? isWindowsExecutable(forApplication)
@@ -29,20 +31,20 @@ public class ApplicationLauncher {
   public void runApplication(
       Path applicationPath, Consumer<String> stageConsumer, RunnerSpecifications specifications)
       throws RunnerException {
-    if (!Files.exists(applicationPath))
+    if (!Files.isRegularFile(applicationPath))
       throw new RunnerException(RunnerExceptionCodes.APPLICATION_PATH_INVALID, applicationPath);
 
     IApplicationRunner runner = retrieveRunner(applicationPath, specifications);
-    if (runner == null) throw new RunnerException(RunnerExceptionCodes.NOT_EXECUTABLE);
 
     try {
       System.out.println("RunnerKind=" + runner.kind());
       runner.run(applicationPath, line -> getCurrentStage(line, stageConsumer));
     } catch (IOException e) {
-      throw new RunnerException(RunnerExceptionCodes.APPLICATION_PATH_INVALID, e, applicationPath);
+      throw new RunnerException(
+          RunnerExceptionCodes.APPLICATION_LAUNCH_FAILED, e, applicationPath, e.getMessage());
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
-      throw new RunnerException(RunnerExceptionCodes.APPLICATION_APPLICATION_INTERRUPTED, e);
+      throw new RunnerException(RunnerExceptionCodes.APPLICATION_INTERRUPTED, e);
     }
   }
 

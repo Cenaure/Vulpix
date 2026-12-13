@@ -38,7 +38,8 @@ public class WindowsApplicationRunner implements IApplicationRunner {
     try {
       process = pb.start();
     } catch (IOException e) {
-      throw new RunnerException(RunnerExceptionCodes.APPLICATION_LAUNCH_FAILED, e, exe);
+      throw new RunnerException(
+          RunnerExceptionCodes.APPLICATION_LAUNCH_FAILED, e, exe, e.getMessage());
     }
     logConsumer.accept("Running");
     try (BufferedReader br = process.inputReader();
@@ -56,5 +57,7 @@ public class WindowsApplicationRunner implements IApplicationRunner {
     }
     int exitCode = process.waitFor();
     System.out.println("Exit code: " + exitCode);
+    if (exitCode != 0)
+      throw new RunnerException(RunnerExceptionCodes.APPLICATION_EXITED_WITH_ERROR, exitCode);
   }
 }

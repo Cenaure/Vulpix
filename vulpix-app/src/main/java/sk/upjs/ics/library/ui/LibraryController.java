@@ -27,6 +27,8 @@ import sk.upjs.ics.dto.application.ApplicationDto;
 import sk.upjs.ics.dto.auth.UserProfileDto;
 import sk.upjs.ics.dto.collection.CollectionDto;
 import sk.upjs.ics.launcher.ApplicationSpecifications;
+import sk.upjs.ics.launcher.runners.RunnerErrorMessages;
+import sk.upjs.ics.launcher.runners.RunnerException;
 import sk.upjs.ics.library.dao.ApplicationSpecificationsDao;
 import sk.upjs.ics.library.service.ApplicationService;
 import sk.upjs.ics.play.service.PlaySessionService;
@@ -312,9 +314,11 @@ public class LibraryController {
           if (error == null) return;
 
           String msg =
-              error instanceof ApiException
-                  ? ApiErrorMessages.message(error, resources)
-                  : resources.getString("error.launchFailed");
+              switch (error) {
+                case RunnerException e -> RunnerErrorMessages.message(e, resources);
+                case ApiException e -> ApiErrorMessages.message(e, resources);
+                default -> resources.getString(RunnerErrorMessages.LAUNCH_FAILED);
+              };
           new Alert(Alert.AlertType.ERROR, msg).showAndWait();
         });
   }

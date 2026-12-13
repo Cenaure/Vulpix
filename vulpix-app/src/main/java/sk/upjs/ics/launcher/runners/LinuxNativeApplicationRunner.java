@@ -25,15 +25,16 @@ public class LinuxNativeApplicationRunner implements IApplicationRunner {
     if (!Files.exists(applicationPath))
       throw new RunnerException(RunnerExceptionCodes.APPLICATION_PATH_INVALID, applicationPath);
 
-    System.out.println("Windows executable");
     int exitCode = this.nativeRun(applicationPath, Path.of("./native-run.log"), logConsumer);
     System.out.println("Exit code: " + exitCode);
+    if (exitCode != 0)
+      throw new RunnerException(RunnerExceptionCodes.APPLICATION_EXITED_WITH_ERROR, exitCode);
   }
 
   private int nativeRun(Path applicationPath, Path logPath, Consumer<String> logConsumer)
       throws IOException, InterruptedException {
     if (!isExecutable(applicationPath))
-      throw new RunnerException(RunnerExceptionCodes.NOT_EXECUTABLE);
+      throw new RunnerException(RunnerExceptionCodes.NOT_EXECUTABLE, applicationPath);
 
     ProcessBuilder pb = new ProcessBuilder().command(applicationPath.toAbsolutePath().toString());
 
@@ -41,13 +42,20 @@ public class LinuxNativeApplicationRunner implements IApplicationRunner {
     System.out.println("Command: " + pb.command());
 
     pb.redirectErrorStream(true);
-    Process process = pb.start();
+    Process process;
+    try {
+      process = pb.start();
+    } catch (IOException e) {
+      throw new RunnerException(
+          RunnerExceptionCodes.APPLICATION_LAUNCH_FAILED, e, applicationPath, e.getMessage());
+    }
+    logConsumer.accept("Running");
 
     try (BufferedReader bufferedReader =
-        new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-      BufferedWriter logFile =
-          Files.newBufferedWriter(logPath, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-
+            new BufferedReader(new InputStreamReader(process.getInputStream()));
+        BufferedWriter logFile =
+            Files.newBufferedWriter(
+                logPath, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
       String line;
       while ((line = bufferedReader.readLine()) != null) {
         System.out.println(line);
@@ -55,8 +63,6 @@ public class LinuxNativeApplicationRunner implements IApplicationRunner {
         logFile.newLine();
         logConsumer.accept(line);
       }
-    } catch (IOException e) {
-      throw new RuntimeException(e);
     }
 
     // returns exit code
