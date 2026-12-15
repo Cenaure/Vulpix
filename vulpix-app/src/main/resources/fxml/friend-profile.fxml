@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="640" prefWidth="760" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.profile.ui.FriendProfileController">
+    <center>
+        <VBox spacing="16" styleClass="dialog-root">
+
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <StackPane fx:id="avatarBox" />
+                <VBox spacing="2">
+                    <Label fx:id="usernameLabel" styleClass="title" />
+                    <Label fx:id="lastSeenLabel" styleClass="muted" />
+                    <Label fx:id="playingNowLabel" managed="false" styleClass="playing-now" visible="false" />
+                </VBox>
+                <Region HBox.hgrow="ALWAYS" />
+                <Button onAction="#onMessage" text="%friends.message" />
+            </HBox>
+
+            <HBox spacing="12">
+                <VBox styleClass="stat-box" HBox.hgrow="ALWAYS">
+                    <Label fx:id="gamesCountLabel" styleClass="stat-value" />
+                    <Label styleClass="muted" text="%friendProfile.publicGames" />
+                </VBox>
+                <VBox styleClass="stat-box" HBox.hgrow="ALWAYS">
+                    <Label fx:id="playtimeLabel" styleClass="stat-value" />
+                    <Label styleClass="muted" text="%profile.playtime" />
+                </VBox>
+                <VBox styleClass="stat-box" HBox.hgrow="ALWAYS">
+                    <Label fx:id="recentPlaytimeLabel" styleClass="stat-value" />
+                    <Label styleClass="muted" text="%friendProfile.last14Days" />
+                </VBox>
+            </HBox>
+
+            <Label fx:id="errorLabel" managed="false" styleClass="error" visible="false" wrapText="true" />
+
+            <HBox spacing="16" VBox.vgrow="ALWAYS">
+                <VBox spacing="8" HBox.hgrow="ALWAYS">
+                    <Label styleClass="muted" text="%friendProfile.games" />
+                    <TextField fx:id="filterField" promptText="%friendProfile.filter" />
+                    <TableView fx:id="gamesTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="nameColumn" text="%friendProfile.colName" />
+                            <TableColumn fx:id="playtimeColumn" text="%profile.playtime" />
+                            <TableColumn fx:id="addedColumn" text="%friendProfile.colAdded" />
+                        </columns>
+                    </TableView>
+                </VBox>
+                <VBox minWidth="220" prefWidth="260" spacing="8">
+                    <Label styleClass="muted" text="%friendProfile.recent" />
+                    <ListView fx:id="recentList" VBox.vgrow="ALWAYS" />
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER_RIGHT">
+                <Button onAction="#onClose" styleClass="secondary" text="%profile.close" />
+            </HBox>
+        </VBox>
+    </center>
+</BorderPane>

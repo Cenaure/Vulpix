@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+
+<BorderPane prefHeight="700" prefWidth="1100" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="sk.upjs.ics.library.ui.LibraryController">
+
+    <left>
+        <VBox prefWidth="220" spacing="8" styleClass="sidebar">
+            <Button fx:id="allGamesButton" alignment="CENTER_LEFT" maxWidth="Infinity" onAction="#onShowAll" text="%main.allGames">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE464;" />
+                </graphic>
+            </Button>
+            <TextField fx:id="searchField" promptText="%main.search" />
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <Label maxWidth="Infinity" styleClass="muted" text="%main.collections" HBox.hgrow="ALWAYS" />
+                <Button onAction="#onNewCollection" styleClass="secondary, ph-icon" text="&#xE3D4;">
+                    <tooltip>
+                        <Tooltip text="%main.newCollection" />
+                    </tooltip>
+                </Button>
+            </HBox>
+            <ListView fx:id="collectionsList" styleClass="flat" VBox.vgrow="ALWAYS" />
+
+            <Button onAction="#onAddGame" styleClass="secondary" prefHeight="26.0" prefWidth="242.0" text="%main.addGame">
+                <graphic>
+                    <Label styleClass="ph-icon" text="&#xE3D4;" />
+                </graphic>
+            </Button>
+        </VBox>
+    </left>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="toolbar">
+            <Label styleClass="title" text="%app.name" />
+
+            <Region HBox.hgrow="ALWAYS" />
+            <Button onAction="#onShowSettings" styleClass="secondary, ph-icon" text="&#xE272;" />
+
+            <!-- Profile dropdown -->
+            <MenuButton styleClass="user-chip">
+                <graphic>
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane maxHeight="32" maxWidth="32" minHeight="32" minWidth="32" styleClass="avatar-small">
+                            <Label fx:id="avatarLetter" styleClass="avatar-letter-small" />
+                            <ImageView fx:id="avatarImage" fitHeight="32" fitWidth="32">
+                                <clip>
+                                    <Circle centerX="16" centerY="16" radius="16" />
+                                </clip>
+                            </ImageView>
+                        </StackPane>
+                        <Label fx:id="userLabel" styleClass="user-name" />
+                    </HBox>
+                </graphic>
+                <items>
+                    <MenuItem onAction="#onShowProfile" text="%main.profile">
+                        <graphic>
+                            <Label styleClass="ph-icon" text="&#xE4C2;" />
+                        </graphic>
+                    </MenuItem>
+                    <MenuItem onAction="#onShowFriends" text="%main.friends">
+                        <graphic>
+                            <Label styleClass="ph-icon" text="&#xE4D6;" />
+                        </graphic>
+                    </MenuItem>
+                    <SeparatorMenuItem />
+                    <MenuItem onAction="#onLogout" styleClass="danger" text="%main.logout">
+                        <graphic>
+                            <Label styleClass="ph-icon" text="&#xE42A;" />
+                        </graphic>
+                    </MenuItem>
+                </items>
+            </MenuButton>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane>
+            <ScrollPane fitToWidth="true">
+                <FlowPane fx:id="gamesPane" hgap="16" styleClass="games-pane" vgap="16" />
+            </ScrollPane>
+            <Label fx:id="emptyLabel" mouseTransparent="true" styleClass="muted" text="%main.empty" visible="false" />
+        </StackPane>
+    </center>
+
+    <right>
+        <VBox fx:id="detailPane" managed="false" prefWidth="280" styleClass="detail-pane" visible="false">
+            <StackPane fx:id="detailHero" minWidth="0" minHeight="140" prefHeight="140" maxHeight="140" styleClass="detail-hero">
+                <ImageView fx:id="detailBackground" fitHeight="140" preserveRatio="true" />
+                <Region styleClass="detail-hero-shade" />
+                <ImageView fx:id="detailIcon" fitHeight="48" fitWidth="48" preserveRatio="true" StackPane.alignment="BOTTOM_LEFT">
+                    <StackPane.margin>
+                        <Insets bottom="12" left="16" />
+                    </StackPane.margin>
+                </ImageView>
+            </StackPane>
+
+            <VBox spacing="10" styleClass="detail-body">
+                <HBox spacing="8">
+                    <Label fx:id="detailName" maxWidth="Infinity" styleClass="title" wrapText="true" HBox.hgrow="ALWAYS" />
+                    <Button onAction="#onCloseDetail" styleClass="ph-icon, secondary" text="&#xe4f6;" />
+                </HBox>
+                <Label fx:id="detailPlayed" styleClass="muted" />
+                <Label fx:id="detailAdded" styleClass="muted" />
+                <Button fx:id="playButton" maxWidth="Infinity" onAction="#onPlay" text="%main.play">
+                    <graphic>
+                        <Label styleClass="ph-icon" text="&#xE3D0;" />
+                    </graphic>
+                </Button>
+                <Button maxWidth="Infinity" onAction="#onEditGame" styleClass="secondary" text="%main.edit">
+                    <graphic>
+                        <Label styleClass="ph-icon" text="&#xE3B4;" />
+                    </graphic>
+                </Button>
+                <Button fx:id="deleteButton" maxWidth="Infinity" onAction="#onDeleteGame" styleClass="danger" text="%main.delete">
+                    <graphic>
+                        <Label styleClass="ph-icon" text="&#xE4A6;" />
+                    </graphic>
+                </Button>
+            </VBox>
+        </VBox>
+    </right>
+</BorderPane>

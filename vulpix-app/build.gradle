@@ -1,0 +1,22 @@
+plugins {
+    id "java-common-conventions"
+    id "application"
+    id 'org.openjfx.javafxplugin'
+    id 'io.freefair.lombok'
+}
+
+dependencies {
+    implementation project(':vulpix-shared')
+    implementation 'org.springframework:spring-context:6.2.7'
+    implementation 'tools.jackson.core:jackson-databind:3.1.8'
+    testImplementation 'org.mockito:mockito-junit-jupiter:5.14.2'
+}
+
+javafx {
+    version = '21.0.5'
+    modules = ['javafx.controls', 'javafx.fxml']
+}
+
+application {
+    mainClass = 'sk.upjs.ics.Main'
+}

@@ -1,0 +1,93 @@
+.button {
+    -fx-background-color: -accent;
+    -fx-background-radius: 4;
+    -fx-padding: 9 16;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -accent-hover;
+}
+
+.button:pressed {
+    -fx-background-color: -accent-press;
+}
+
+.button:disabled {
+    -fx-opacity: 0.5;
+}
+
+/* Large gradient call-to-action, e.g. sign in */
+.button.primary {
+    -fx-background-color: -accent;
+    -fx-background-radius: 4;
+    -fx-padding: 13 16;
+    -fx-font-size: 15px;
+}
+
+.button.primary:hover {
+    -fx-background-color: -accent-hover;
+}
+
+.button.primary:pressed {
+    -fx-background-color: -accent-press;
+}
+
+.button.secondary {
+    -fx-background-color: -surface-hover;
+    -fx-text-fill: -fg;
+    -fx-font-weight: normal;
+}
+
+.button.secondary:hover {
+    -fx-background-color: -border;
+}
+
+.button.secondary:pressed {
+    -fx-background-color: -border;
+    -fx-opacity: 0.8;
+}
+
+.button.danger {
+    -fx-background-color: transparent;
+    -fx-border-color: -danger;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-text-fill: -danger;
+    -fx-font-weight: normal;
+}
+.button.danger:hover {
+    -fx-background-color: -danger;
+    -fx-text-fill: white;
+}
+
+.button.danger:pressed {
+    -fx-background-color: -danger;
+    -fx-text-fill: white;
+    -fx-opacity: 0.8;
+}
+
+.button.user-chip {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-padding: 4 12 4 4;
+    -fx-font-weight: normal;
+}
+
+.button.user-chip:hover {
+    -fx-background-color: -surface-hover;
+}
+
+.button.user-chip:pressed {
+    -fx-background-color: -border;
+}
+
+.button:disabled { -fx-opacity: 0.5 }
+
+.button.small {
+    -fx-padding: 5 10;
+    -fx-font-size: 12px;
+}
+

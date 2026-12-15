@@ -1,0 +1,33 @@
+/* Global variables and styles */
+
+.root {
+    -bg: #0d0f14;
+    -surface: #161a22;
+    -surface-hover: #1e2330;
+    -border: #2b3242;
+    -fg: #eef0f6;
+    -fg-muted: #8b93a7;
+    -accent: #ff7a50;
+    -accent-hover: #ff9068;
+    -accent-press: #e5603a;
+    -accent-2: #e8566c;
+    -danger: #ff5c5c;
+
+    -fx-background-color: -bg;
+    -fx-font-family: "Inter", "Segoe UI", "Adwaita Sans", "Noto Sans", "DejaVu Sans";
+    -fx-font-size: 14px;
+}
+
+.root.light {
+    -bg: #f4f5f7;
+    -surface: #ffffff;
+    -surface-hover: #eceef2;
+    -border: #d5d8df;
+    -fg: #1b1d22;
+    -fg-muted: #6a707c;
+    -accent: #6a49f0;
+    -accent-hover: #7d5ef5;
+    -accent-press: #5636d6;
+    -accent-2: #8f49f0;
+    -danger: #d63b3b;
+}

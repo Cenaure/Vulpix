@@ -1,0 +1,62 @@
+.menu-button.user-chip {
+    -fx-background-color: transparent;
+    -fx-background-radius: 20;
+    -fx-cursor: hand;
+}
+
+.menu-button.user-chip:hover,
+.menu-button.user-chip:showing {
+    -fx-background-color: -surface-hover;
+}
+
+.menu-button.user-chip > .label {
+    -fx-text-fill: -fg;
+}
+
+.menu-button.user-chip > .arrow-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.menu-button.user-chip > .arrow-button > .arrow {
+    -fx-background-color: transparent;
+    -fx-shape: null;
+    -fx-padding: 0;
+    -fx-min-width: 0;
+    -fx-min-height: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.menu-button.user-chip > .arrow-button > .arrow {
+    -fx-background-color: -fg-muted;
+}
+
+.context-menu {
+    -fx-background-color: -surface;
+    -fx-background-radius: 8;
+    -fx-border-color: -border;
+    -fx-border-radius: 8;
+    -fx-padding: 4;
+}
+
+.context-menu .menu-item {
+    -fx-background-radius: 4;
+    -fx-padding: 6 12;
+}
+
+.context-menu .menu-item .label {
+    -fx-text-fill: -fg;
+}
+
+.context-menu .menu-item:focused {
+    -fx-background-color: -surface-hover;
+}
+
+.context-menu .menu-item.danger .label {
+    -fx-text-fill: -danger;
+}
+
+.context-menu .separator .line {
+    -fx-border-color: -border transparent transparent transparent;
+}
