@@ -42,8 +42,6 @@ import sk.upjs.ics.util.http.ApiErrorMessages;
 @Scope("prototype")
 @RequiredArgsConstructor
 public class AddApplicationController {
-  private static final String GE_PROTON_LATEST = "GE-Proton";
-
   @Setter private Runnable onSaved;
   private final CollectionDao collectionDao;
   private final SessionStore sessionStore;
@@ -120,7 +118,7 @@ public class AddApplicationController {
 
   private String toProtonPath(ProtonVersion version) {
     if (version == null || version == defaultProton) return null;
-    return version.path() == null ? GE_PROTON_LATEST : version.path().toString();
+    return version.path().toString();
   }
 
   private void selectProtonVersion(String protonPath) {

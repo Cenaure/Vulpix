@@ -3,6 +3,7 @@ package sk.upjs.ics.launcher.proton;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,16 @@ public class ProtonVersionScanner {
           home.resolve(".local/share/Steam/steamapps/common"),
           home.resolve(".var/app/com.valvesoftware.Steam/data/Steam/compatibilitytools.d"),
           Path.of("/usr/share/steam/compatibilitytools.d"));
+
+  // bare names without a slash, umu-run downloads them on first launch
+  static List<ProtonVersion> downloadableVersions =
+      List.of(
+          new ProtonVersion("GE-Proton (latest)", Path.of("GE-Proton")),
+          new ProtonVersion("GE-Proton11-19", Path.of("GE-Proton11-19")),
+          new ProtonVersion("GE-Proton10-34", Path.of("GE-Proton10-34")),
+          new ProtonVersion("GE-Proton9-27", Path.of("GE-Proton9-27")),
+          new ProtonVersion("GE-Proton8-33", Path.of("GE-Proton8-33")),
+          new ProtonVersion("GE-Proton7-55", Path.of("GE-Proton7-55")));
 
   public static List<ProtonVersion> scan() {
     Map<Path, ProtonVersion> found = new HashMap<>();
@@ -36,11 +47,10 @@ public class ProtonVersionScanner {
       }
     }
 
-    found.put(null, new ProtonVersion("GE-Proton (latest)", null));
-    return found.values().stream()
-        .sorted(
-            Comparator.comparing((ProtonVersion v) -> v.path() != null)
-                .thenComparing(ProtonVersion::name, Comparator.reverseOrder()))
-        .toList();
+    List<ProtonVersion> versions = new ArrayList<>(downloadableVersions);
+    found.values().stream()
+        .sorted(Comparator.comparing(ProtonVersion::name, Comparator.reverseOrder()))
+        .forEach(versions::add);
+    return versions;
   }
 }

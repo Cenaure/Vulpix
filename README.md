@@ -29,7 +29,7 @@ Windows: login / sign up, library (main window), add / edit application, setting
 | REST DAO               | 2               |                                                                                                                      |
 | unit testy             | 5               | + ChatService, FriendshipService, ApplicationService, FriendProfileService                                           |
 | prispôsobivý layout    | 1               |                                                                                                                      |
-| netradičná technológia | 2               | jjwt                                                                                                                 |
+| netradičná technológia | 2               | jjwt, lombok, spring validation                                                                                      |
 | dizajn                 | 2               |                                                                                                                      |
 | viacjazyčnosť          | 1               |                                                                                                                      |
 | kreativita             | 2               | Multiplatformový launcher                                                                                            |
